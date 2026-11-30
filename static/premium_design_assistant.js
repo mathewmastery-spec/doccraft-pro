@@ -84,7 +84,7 @@
     copy.addEventListener('input', () => sync(copy, item.el));
     copy.addEventListener('change', () => sync(copy, item.el));
     $('dcpBack').hidden = cursor === 0;
-    $('dcpSkip').hidden = false;
+    $('dcpSkip').hidden = item.required;
     $('dcpNext').textContent = cursor === pending.length - 1 ? 'Finish details ✓' : 'Save & continue →';
     copy.focus({preventScroll:true});
   }
@@ -94,7 +94,15 @@
     target.dispatchEvent(new Event('change',{bubbles:true}));
   }
   function next(skip) {
-    if (original && !skip) { const copy = $('dcpAnswer'); if (copy) sync(copy,original); }
+    if (original && !skip) {
+      const copy = $('dcpAnswer');
+      if (copy) sync(copy,original);
+      if (original.required && empty(original)) {
+        $('dcpHint').textContent = 'This detail is required. Add an answer to continue, or close this guide and return to the form later.';
+        $('dcpAnswer')?.focus();
+        return;
+      }
+    }
     cursor++;
     while (cursor < pending.length && !empty(pending[cursor].el)) cursor++;
     if (cursor >= pending.length) complete('Your details have been added to the original form.');
