@@ -4507,6 +4507,102 @@ body:has(#potentialLabHome:not([hidden])) .potential-primary{background:var(--ac
   @media(max-width:700px){ #doccraftLivingHeadline{min-height:0}.hero-title{overflow-wrap:anywhere}}
   @media(prefers-reduced-motion:reduce){ #doccraftLivingHeadline .hero-line,#doccraftLivingSub{transition:none!important}}
 </style>
+
+<style id="premium-potential-lab-cards-mobile">
+/* Premium Potential Lab: confident editorial cards, one coherent palette */
+#potentialLabHome .potential-capability-grid{align-items:stretch;gap:15px}
+#potentialLabHome .potential-capability-card{
+  isolation:isolate;overflow:hidden;min-width:0;min-height:218px;padding:20px 19px 17px;
+  border:1px solid rgba(112,91,145,.18)!important;border-radius:20px!important;
+  background:linear-gradient(148deg,#fff 0%,#f8f5fc 58%,#f1edf8 100%)!important;
+  box-shadow:0 9px 25px rgba(45,39,68,.065),inset 0 1px 0 rgba(255,255,255,.96)!important;
+  color:#26334b!important;text-align:left;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+#potentialLabHome .potential-capability-card:before{
+  content:"";position:absolute;z-index:-1;right:-42px;top:-48px;width:142px;height:142px;border-radius:50%;
+  background:radial-gradient(circle,rgba(141,111,184,.16),rgba(141,111,184,0) 70%);pointer-events:none
+}
+#potentialLabHome .potential-capability-card:after{
+  content:"";position:absolute;right:17px;bottom:17px;width:42px;height:2px;border-radius:3px;
+  background:linear-gradient(90deg,rgba(130,103,166,.08),rgba(130,103,166,.58));pointer-events:none
+}
+#potentialLabHome .potential-capability-card:nth-child(3n+2){background:linear-gradient(148deg,#fff 0%,#f1f7fb 100%)!important;border-color:rgba(78,129,157,.2)!important}
+#potentialLabHome .potential-capability-card:nth-child(3n){background:linear-gradient(148deg,#fff 0%,#f3f7f1 100%)!important;border-color:rgba(100,133,105,.2)!important}
+#potentialLabHome .potential-capability-card:nth-child(4n){background:linear-gradient(148deg,#fff 0%,#fbf2f4 100%)!important;border-color:rgba(165,112,137,.2)!important}
+#potentialLabHome .potential-capability-card.is-featured{
+  border-color:rgba(128,94,169,.42)!important;
+  background:linear-gradient(145deg,#f5effb 0%,#fff 56%,#f7f1fa 100%)!important;
+  box-shadow:0 13px 30px rgba(93,68,129,.12),inset 0 0 0 1px rgba(255,255,255,.85)!important
+}
+#potentialLabHome .potential-capability-number{top:18px;right:18px;color:#8b8299!important;font-size:10px;letter-spacing:.13em}
+#potentialLabHome .potential-capability-icon{
+  width:48px;height:48px;margin-bottom:16px;border:1px solid rgba(125,100,160,.16);
+  border-radius:15px;background:linear-gradient(145deg,#eee6f7,#faf7fd)!important;
+  color:#725494!important;font-size:24px;box-shadow:0 5px 13px rgba(81,61,111,.08)
+}
+#potentialLabHome .potential-capability-card:nth-child(3n+2) .potential-capability-icon{background:linear-gradient(145deg,#e4f0f6,#f6fbfd)!important;color:#39758c!important}
+#potentialLabHome .potential-capability-card:nth-child(3n) .potential-capability-icon{background:linear-gradient(145deg,#e8f1e5,#f7faf5)!important;color:#55794f!important}
+#potentialLabHome .potential-capability-card:nth-child(4n) .potential-capability-icon{background:linear-gradient(145deg,#f7e9ef,#fff8fa)!important;color:#98627c!important}
+#potentialLabHome .potential-capability-card strong{max-width:92%;color:#29364c!important;font-size:14px;font-weight:800;letter-spacing:-.015em;line-height:1.35}
+#potentialLabHome .potential-capability-card small{max-width:95%;margin-top:8px;color:#68758a!important;font-size:11.5px;line-height:1.65}
+#potentialLabHome .potential-capability-arrow{margin-top:auto;padding-top:17px;color:#70528f!important;font-size:11px;font-weight:850}
+#potentialLabHome .potential-capability-arrow b{display:inline-grid;place-items:center;width:27px;height:27px;border:1px solid rgba(122,94,158,.18);border-radius:50%;background:rgba(255,255,255,.8);font-size:15px}
+#potentialLabHome .potential-capability-card:hover,#potentialLabHome .potential-capability-card:focus-visible{
+  transform:translateY(-4px);border-color:rgba(117,87,157,.48)!important;
+  box-shadow:0 17px 35px rgba(55,46,79,.13)!important;outline:none
+}
+#potentialLabHome .potential-capability-card:focus-visible{outline:3px solid rgba(117,87,157,.24);outline-offset:3px}
+#potentialLabHome .potential-capability-heading{align-items:flex-end;margin-bottom:18px}
+#potentialLabHome .potential-capability-heading h2{color:#29364c!important}
+#potentialLabHome .potential-capability-heading>p{color:#6d7888!important}
+#potentialLabHome .potential-lab-field{font-size:13px;line-height:1.5}
+#potentialLabHome .potential-lab-field span{font-size:12px}
+#potentialLabHome .potential-lab-field textarea,#potentialLabHome .potential-lab-field input{min-height:48px;font-size:16px}
+#potentialLabHome .potential-lab-field textarea{min-height:120px}
+#careerLaunchHome .career-field label,#careerLaunchHome .career-meta-fields .career-field label,
+#careerLaunchHome .career-url-field,#careerLaunchHome .career-long-field{font-size:12px;line-height:1.5}
+#careerLaunchHome .career-meta-fields input,#careerLaunchHome .career-meta-fields select,
+#careerLaunchHome .career-url-field input,#careerLaunchHome .career-long-field textarea{font-size:16px;min-height:48px}
+@media(max-width:850px){
+ #potentialLabHome .potential-capability-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #potentialLabHome .potential-capability-card{min-height:205px;padding:17px}
+}
+@media(max-width:560px){
+ #potentialLabHome{padding:14px 0 34px}
+ #potentialLabHome .potential-capability-heading{display:block;margin-bottom:14px}
+ #potentialLabHome .potential-capability-heading>p{margin-top:7px;text-align:left;font-size:12px}
+ #potentialLabHome .potential-capability-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #potentialLabHome .potential-capability-card{min-height:208px;padding:14px 12px 13px;border-radius:16px!important}
+ #potentialLabHome .potential-capability-number{top:13px;right:12px;font-size:9px}
+ #potentialLabHome .potential-capability-icon{width:40px;height:40px;margin-bottom:12px;border-radius:12px;font-size:21px}
+ #potentialLabHome .potential-capability-card strong{font-size:12px;line-height:1.4}
+ #potentialLabHome .potential-capability-card small{font-size:10.5px;line-height:1.55}
+ #potentialLabHome .potential-capability-arrow{padding-top:12px;font-size:10px}
+ #potentialLabHome .potential-capability-arrow b{width:24px;height:24px}
+ #potentialLabHome .potential-lab-intro h1{font-size:clamp(32px,9vw,40px);overflow-wrap:anywhere}
+ #potentialLabHome .potential-action-top{gap:12px;align-items:flex-start}
+ #potentialLabHome .potential-action-top h2{font-size:23px;line-height:1.2}
+ #potentialLabHome .potential-action-fields{grid-template-columns:1fr}
+ #potentialLabHome .potential-action-buttons{display:grid;grid-template-columns:1fr}
+ #potentialLabHome .potential-primary,#potentialLabHome .potential-secondary{width:100%;min-height:48px;white-space:normal}
+ #careerLaunchHome .career-intake-block-head strong{font-size:13px;line-height:1.4}
+ #careerLaunchHome .career-field label,#careerLaunchHome .career-meta-fields .career-field label,
+ #careerLaunchHome .career-url-field,#careerLaunchHome .career-long-field{font-size:12px;line-height:1.55}
+ #careerLaunchHome .career-meta-fields{grid-template-columns:1fr}
+ #careerLaunchHome .career-meta-fields .career-field-wide{grid-column:auto}
+}
+@media(max-width:360px){
+ #potentialLabHome .potential-capability-grid{grid-template-columns:1fr}
+ #potentialLabHome .potential-capability-card{min-height:180px;padding:17px}
+ #potentialLabHome .potential-capability-card strong{font-size:14px}
+ #potentialLabHome .potential-capability-card small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ #potentialLabHome .potential-capability-card{transition:none!important}
+ #potentialLabHome .potential-capability-card:hover{transform:none}
+}
+</style>
+
 <script id="doccraft-living-headline-script">
 (function(){
   const lead=document.getElementById('doccraftHeadlineLead');
