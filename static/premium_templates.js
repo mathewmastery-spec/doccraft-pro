@@ -19,15 +19,27 @@
     const gallery=document.createElement('details');
     gallery.id='premiumTemplateGallery';
     gallery.className='premium-gallery';
-    gallery.innerHTML='<summary><span class="premium-star" aria-hidden="true">★</span> Premium CV designs</summary><div class="premium-gallery-panel"><div class="premium-gallery-heading"><span>THE SIGNATURE COLLECTION</span><strong>Make a memorable first impression.</strong><small>Explore each layout before applying it to your document.</small></div><div class="premium-gallery-grid">'+ids.map((id)=>'<button type="button" class="premium-design-card" data-template="'+id+'"><span class="premium-preview-frame"><img src="/static/images/'+id+'.svg" alt="'+labels[id]+' CV preview" loading="lazy"></span><strong>'+labels[id]+'</strong><small>'+({ 'premium-executive':'Timeless navy, ivory & gold','premium-aurora':'Fresh teal with modern structure','premium-creative':'Expressive portfolio-led layout','premium-ats':'Clean, readable professional format'}[id])+'</small><span class="premium-card-select">Preview & choose ↗</span></button>').join('')+'</div><div class="premium-photo-control"><label class="premium-photo-label">Add your profile photo <input id="premiumProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="premiumRemovePhoto" class="premium-remove-photo">Remove photo</button><small class="premium-photo-note">Optional. Your photo is fitted into the selected CV layout and stays in this browser session.</small></div></div>';
+    gallery.innerHTML='<summary><span class="premium-star" aria-hidden="true">★</span> Premium CV designs</summary><div class="premium-gallery-panel"><div class="premium-gallery-heading"><span>THE SIGNATURE COLLECTION</span><strong>Make a memorable first impression.</strong><small>Explore each layout before applying it to your document.</small></div><div class="premium-gallery-grid">'+ids.map((id)=>'<button type="button" class="premium-design-card" data-template="'+id+'"><span class="premium-preview-frame"><img src="/static/images/'+id+'.svg" alt="'+labels[id]+' CV preview" loading="lazy"></span><strong>'+labels[id]+'</strong><small>'+({ 'premium-executive':'Timeless navy, ivory & gold','premium-aurora':'Fresh teal with modern structure','premium-creative':'Expressive portfolio-led layout','premium-ats':'Clean, readable professional format'}[id])+'</small><span class="premium-card-select">Preview & choose ↗</span></button>').join('')+'</div><div class="premium-photo-control"><label class="premium-photo-label">Add your profile photo <input id="premiumProfilePhoto" type="file" accept="image/*"></label><button type="button" id="premiumRemovePhoto" class="premium-remove-photo">Remove photo</button><small class="premium-photo-note">Optional. Your photo is fitted into the selected CV layout and stays in this browser session.</small></div></div>';
     bar.appendChild(gallery);
     gallery.querySelectorAll('[data-template]').forEach(btn=>btn.addEventListener('click',async()=>{
       if(typeof window.setTemplate==='function'){await window.setTemplate(btn.dataset.template,picker);if(picker.value===btn.dataset.template){gallery.open=false;window.dispatchEvent(new CustomEvent('doccraft:premium-design-selected',{detail:{template:btn.dataset.template,label:labels[btn.dataset.template]||btn.dataset.template}}));}}
     }));
-    gallery.querySelector('#premiumProfilePhoto').addEventListener('change',event=>{
+    gallery.querySelector('#premiumProfilePhoto').addEventListener('change',async event=>{
       const file=event.target.files&&event.target.files[0];if(!file)return;
-      if(!/^image\\/(jpeg|png|webp)$/.test(file.type)){event.target.value='';if(typeof showToast==='function')showToast('Choose a JPG, PNG or WebP image.');return;}
-      const reader=new FileReader();reader.onload=()=>{const source=new Image();source.onload=()=>{const canvas=document.createElement('canvas');const scale=Math.min(1,900/Math.max(source.width,source.height));canvas.width=Math.round(source.width*scale);canvas.height=Math.round(source.height*scale);canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);photoData=canvas.toDataURL('image/webp',.86);applyPhoto();};source.src=String(reader.result||'');};reader.readAsDataURL(file);
+      if(file.type && !file.type.startsWith('image/')){event.target.value='';if(typeof showToast==='function')showToast('Please choose an image file.');return;}
+      try{
+        let bitmap;
+        if('createImageBitmap' in window) bitmap=await createImageBitmap(file);
+        else bitmap=await new Promise((resolve,reject)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Unsupported image format'));};img.src=url;});
+        const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;
+        if(!width||!height)throw new Error('Unsupported image format');
+        const scale=Math.min(1,1200/Math.max(width,height));
+        const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+        const context=canvas.getContext('2d');if(!context)throw new Error('Image conversion unavailable');
+        context.drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();
+        photoData=canvas.toDataURL('image/webp',.9);applyPhoto();
+        if(typeof showToast==='function')showToast('Profile photo added to your CV preview.');
+      }catch(error){event.target.value='';if(typeof showToast==='function')showToast('This image format cannot be opened by your browser. Try another image file.');}
     });
     gallery.querySelector('#premiumRemovePhoto').addEventListener('click',()=>{photoData='';const input=gallery.querySelector('#premiumProfilePhoto');if(input)input.value='';document.querySelectorAll('#docSheet .premium-profile-photo').forEach(img=>img.remove());});
     const style=document.createElement('style');
