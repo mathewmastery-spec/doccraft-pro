@@ -32,3 +32,16 @@ def test_completion_assistant_syncs_answers_to_existing_form_without_generation_
     assert "/api/" not in assistant
     assert "authorizeDocumentAction" not in assistant
     assert "authorizeLocalDocument" not in assistant
+
+
+def test_premium_gallery_uses_real_cv_preview_artwork_and_accepts_profile_photos():
+    gallery = (ROOT / "static" / "premium_templates.js").read_text(encoding="utf-8")
+    for template in ("premium-executive", "premium-aurora", "premium-creative", "premium-ats"):
+        artwork = ROOT / "static" / "images" / f"{template}.svg"
+        assert artwork.exists()
+        assert artwork.stat().st_size > 1000
+    assert "premium-preview-frame" in gallery
+    assert "/static/images/" in gallery
+    assert "canvas.toDataURL('image/webp',.86)" in gallery
+    assert "file.size>2*1024*1024" not in gallery
+    assert ".tpl-classic,.tpl-modern" in gallery
