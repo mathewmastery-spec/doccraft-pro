@@ -24,3 +24,30 @@ def test_refresh_is_additive_and_preserves_light_accessible_controls():
     assert "prefers-reduced-motion:reduce" in css
     assert "#formContent input:focus" in css
     assert ".preview-bar" in css
+
+
+def test_premium_gallery_has_responsive_and_accessible_controls():
+    css = REFRESH.read_text(encoding="utf-8")
+    assert ".premium-gallery summary:hover" in css
+    assert ".premium-design-card:focus-visible" in css
+    assert "@media(max-width:640px)" in css
+    assert "position:fixed" in css
+    assert "@media print" in css
+
+
+def test_auth_layout_collapses_to_one_column_on_tablets():
+    css = REFRESH.read_text(encoding="utf-8")
+    assert "@media(max-width:860px)" in css
+    assert "body.dc-saas-auth .layout{grid-template-columns:1fr" in css
+
+
+def test_existing_premium_gallery_and_photo_workflow_remain_loaded():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    js = (ROOT / "static" / "premium_templates.js").read_text(encoding="utf-8")
+    assert '/static/premium_templates.js?v=1' in html
+    assert "premium-executive" in js
+    assert "premium-aurora" in js
+    assert "premium-creative" in js
+    assert "premium-ats" in js
+    assert "premiumProfilePhoto" in js
+    assert "setTemplate(btn.dataset.template,picker)" in js
