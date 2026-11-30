@@ -194,3 +194,50 @@ body.dc-saas-auth :focus-visible{outline:3px solid rgba(79,70,229,.25);outline-o
   body.dc-saas-auth .page{width:min(100% - 28px,520px)}
   body.dc-saas-auth .auth-card{box-shadow:0 16px 42px rgba(30,41,70,.09)}
 }
+
+
+/* Premium template chooser: clear hierarchy, touch targets and compact mobile layout. */
+body:not(.dc-saas-auth) .premium-gallery{margin-left:8px;z-index:35}
+body:not(.dc-saas-auth) .premium-gallery summary{
+  display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 12px;
+  border:1px solid #dcd8ff;border-radius:11px;background:#f1f0ff;color:#493bb5;
+  font-size:12px;font-weight:800;letter-spacing:.01em;transition:background .18s,border-color .18s;
+}
+body:not(.dc-saas-auth) .premium-gallery summary:hover{background:#e9e7ff;border-color:#c8c3ff}
+body:not(.dc-saas-auth) .premium-gallery[open] summary{background:#e9e7ff;border-color:#bdb7ff}
+body:not(.dc-saas-auth) .premium-gallery-panel{
+  width:min(420px,calc(100vw - 28px));padding:16px;border:1px solid #e1e4f0;border-radius:16px;
+  box-shadow:0 22px 56px rgba(27,35,69,.2);background:#fff;
+}
+body:not(.dc-saas-auth) .premium-gallery-panel>p{font-size:12px;line-height:1.55;color:#68758c}
+body:not(.dc-saas-auth) .premium-gallery-grid{gap:10px}
+body:not(.dc-saas-auth) .premium-design-card{
+  min-height:112px;padding:10px;border:1px solid #e5e8f1;border-radius:12px;
+  background:linear-gradient(160deg,#fff,#fafbff);color:#25324a;gap:7px;
+  transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+body:not(.dc-saas-auth) .premium-design-card:hover,
+body:not(.dc-saas-auth) .premium-design-card:focus-visible{
+  transform:translateY(-2px);border-color:#aaa4f4;box-shadow:0 8px 20px rgba(79,70,229,.1);
+}
+body:not(.dc-saas-auth) .premium-design-card strong{font-size:12px;line-height:1.35}
+body:not(.dc-saas-auth) .premium-design-card small{font-size:10px;line-height:1.4;color:#69768d}
+body:not(.dc-saas-auth) .premium-swatch{height:42px;border:1px solid rgba(20,30,55,.08);border-radius:8px}
+body:not(.dc-saas-auth) .premium-photo-label{margin-top:14px;color:#34425b;font-size:11px}
+body:not(.dc-saas-auth) .premium-photo-label input{font-size:11px;color:#526078}
+body:not(.dc-saas-auth) .premium-remove-photo{font-size:11px;font-weight:700}
+body:not(.dc-saas-auth) .premium-photo-note{font-size:10px;line-height:1.5;color:#7b879b}
+@media(max-width:860px){
+  body.dc-saas-auth .layout{grid-template-columns:1fr;gap:34px;padding:38px 0 48px}
+  body.dc-saas-auth .story{max-width:680px}
+  body.dc-saas-auth .auth-card{justify-self:center}
+}
+@media(max-width:640px){
+  body:not(.dc-saas-auth) .premium-gallery{margin-left:0}
+  body:not(.dc-saas-auth) .premium-gallery-panel{position:fixed;top:auto;right:12px;left:12px;bottom:12px;width:auto;max-height:min(76vh,620px);overflow:auto}
+  body:not(.dc-saas-auth) .premium-design-card{min-height:104px}
+}
+@media print{
+  body:not(.dc-saas-auth) #docSheet[data-doc-style^="premium-"]{box-shadow:none!important;margin:0!important}
+  body:not(.dc-saas-auth) #docSheet[data-doc-style^="premium-"] .premium-profile-photo{max-width:104px}
+}
