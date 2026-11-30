@@ -29,5 +29,4 @@ def test_existing_secure_auth_flow_is_preserved():
     assert "'/api/auth/register'" in html
     assert ":'/api/auth/login'" in html
     assert "'/api/auth/session'" in html
-    assert "sessionStorage.setItem('dcTutorJourneyV2','workspace')" in html
     assert "window.location.assign('/')" in html

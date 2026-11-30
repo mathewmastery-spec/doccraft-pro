@@ -123,7 +123,6 @@
     @media(max-width:520px){.dc-intro{padding:68px 20px 62px}.dc-intro-top{top:15px;left:18px;right:18px}.dc-intro-brand{font-size:9px;letter-spacing:.14em}.dc-intro-mark{width:29px;height:29px}.dc-intro-edition{display:none}.dc-intro-skip{min-height:34px;padding:0 12px;font-size:10px}.dc-intro-visual{min-height:255px}.dc-intro-ring{width:250px}.dc-intro-aura{width:280px}.dc-intro-doc{width:145px;height:205px;padding:15px}.dc-intro-doc.secondary{transform:translate(-57px,8px) rotateZ(-10deg) scale(.82)}.dc-intro-doc.primary{transform:translate(8px,-3px) rotateZ(5deg) scale(.92)}.dc-intro-doc.tertiary{transform:translate(58px,32px) rotateZ(13deg) scale(.7)}.dc-doc-name{font-size:13px}.dc-intro-float{padding:7px 9px;font-size:7px}.dc-intro-float.one{right:-4px;top:6%}.dc-intro-float.two{left:-4px;bottom:5%}.dc-intro-title{font-size:clamp(38px,10vw,48px)}.dc-intro-description{font-size:12px;line-height:1.7}.dc-intro-footnote{font-size:7px;letter-spacing:.08em}}
     @media(prefers-reduced-motion:reduce){.dc-intro,.dc-intro *{animation:none!important;transition:none!important}}
   </style>
-<link rel="stylesheet" href="/static/my_tutor.css?v=20261121v5">
   <link rel="stylesheet" href="/static/saas_refresh.css?v=1">
 </head>
 <body class="dc-saas-auth">
@@ -156,7 +155,7 @@
 
   <div class="page">
     <header class="topbar">
-      <a class="brand" href="/" aria-label="DocCraft Pro home"><span class="brand-mark dc-tutor-logo" id="dcTutorLauncher" role="button" tabindex="0" aria-label="Open My Tutor" title="My Tutor">☝</span><span>DOCCRAFT<span class="brand-pro"> PRO</span></span></a>
+      <a class="brand" href="/" aria-label="DocCraft Pro home"><span class="brand-mark" aria-hidden="true">D</span><span>DOCCRAFT<span class="brand-pro"> PRO</span></span></a>
       
     </header>
     <main class="layout">
@@ -232,7 +231,6 @@
         $('resend').classList.remove('hidden');
       }else{
         status('Signed in. Opening your workspace…','success');
-        try{sessionStorage.setItem('dcTutorJourneyV2','workspace');}catch(_){}
         window.location.assign('/');
       }
     }catch(error){status('A connection problem prevented the request. Check your internet connection and try again.','error');}
@@ -290,6 +288,5 @@
 })();
 </script>
 
-<script src="/static/my_tutor.js?v=20261121v5" defer></script>
 </body>
 </html>

@@ -248,10 +248,34 @@ body.doccraft-reduced-motion *,body.doccraft-reduced-motion *::before,body.doccr
 .msg-bubble{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.6;max-width:280px}
 .user-msg .msg-bubble{background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.3)}
 
-/* SPINNER */
-.spinner-wrap{display:flex;align-items:center;gap:10px;color:var(--text2);font-size:13px;padding:8px 0}
-.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
-@keyframes spin{to{transform:rotate(360deg)}}
+/* Premium AI thinking and document-crafting states */
+.dc-thinking-card{position:relative;display:flex;align-items:center;gap:14px;width:min(100%,460px);margin:12px 0;padding:15px 16px;border:1px solid rgba(124,135,220,.22);border-radius:16px;overflow:hidden;background:linear-gradient(125deg,rgba(99,102,241,.075),rgba(59,130,246,.045) 55%,rgba(168,85,247,.055));box-shadow:0 12px 34px rgba(29,35,82,.07);color:var(--text)}
+.dc-thinking-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#8b83f6,#54a9e9,#a78bfa);opacity:.9}
+.dc-thinking-art{position:relative;display:grid;place-items:center;flex:0 0 62px;width:62px;height:62px;border-radius:15px;background:radial-gradient(circle at 50% 45%,rgba(139,130,246,.2),rgba(80,120,220,.07) 65%,transparent 72%)}
+.dc-thinking-orbit{position:absolute;inset:4px;border:1px solid rgba(129,133,230,.28);border-radius:50%;animation:dcThinkOrbit 8s linear infinite}
+.dc-thinking-orbit:before{content:"";position:absolute;top:3px;left:50%;width:6px;height:6px;border-radius:50%;background:#8e83f3;box-shadow:0 0 12px #8e83f3;transform:translateX(-50%)}
+.dc-thinking-paper{position:relative;width:31px;height:40px;padding:10px 5px 5px;border:1px solid rgba(119,128,205,.45);border-radius:5px;background:linear-gradient(145deg,#fff,#e9edff);box-shadow:0 5px 15px rgba(69,76,145,.18);transform:rotate(-7deg);animation:dcThinkPaper 2.8s ease-in-out infinite}
+.dc-thinking-paper:before{content:"";position:absolute;top:6px;left:6px;right:6px;height:3px;border-radius:3px;background:#9691e7}
+.dc-thinking-paper i{display:block;height:2px;margin:4px 0;border-radius:3px;background:#c5c9df;animation:dcThinkLines 1.8s ease-in-out infinite}
+.dc-thinking-paper i:nth-child(2){width:80%;animation-delay:.2s}.dc-thinking-paper i:nth-child(3){width:62%;animation-delay:.4s}
+.dc-thinking-copy{min-width:0;flex:1}
+.dc-thinking-kicker{margin:0 0 4px;color:#8580d7;font-size:9px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+.dc-thinking-title{margin:0;color:var(--text);font-size:13px;font-weight:750;line-height:1.35}
+.dc-thinking-subtitle{margin:4px 0 0;color:var(--text2);font-size:11px;line-height:1.5}
+.dc-thinking-dots{display:flex;gap:4px;margin-top:9px}
+.dc-thinking-dots i{width:5px;height:5px;border-radius:50%;background:#8d86e8;opacity:.35;animation:dcThinkDot 1.2s ease-in-out infinite}
+.dc-thinking-dots i:nth-child(2){animation-delay:.18s}.dc-thinking-dots i:nth-child(3){animation-delay:.36s}
+.dc-thinking-card.preview{width:min(390px,100%);margin:0 auto;padding:22px 24px;flex-direction:column;text-align:center;gap:12px;background:linear-gradient(145deg,rgba(125,130,220,.09),rgba(83,150,213,.06),rgba(171,133,227,.08))}
+.dc-thinking-card.preview .dc-thinking-art{width:82px;height:82px;flex-basis:82px}
+.dc-thinking-card.preview .dc-thinking-paper{width:39px;height:51px}
+.dc-thinking-card.preview .dc-thinking-title{font-size:15px}
+.dc-thinking-card.preview .dc-thinking-subtitle{font-size:12px}
+.dc-thinking-card.preview .dc-thinking-dots{justify-content:center}
+@keyframes dcThinkOrbit{to{transform:rotate(360deg)}}
+@keyframes dcThinkPaper{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-4px) rotate(-3deg)}}
+@keyframes dcThinkLines{0%,100%{opacity:.55;transform:scaleX(.88);transform-origin:left}50%{opacity:1;transform:scaleX(1);transform-origin:left}}
+@keyframes dcThinkDot{0%,70%,100%{opacity:.25;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.dc-thinking-card *{animation:none!important}}
 
 /* CHAT INPUT */
 .chat-input-area{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end}
@@ -1884,14 +1908,13 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
 }
 </style>
 
-<link rel="stylesheet" href="/static/my_tutor.css?v=20261121v5">
 </head>
 <body>
 
 <!-- ── NAVBAR ─────────────────────────────────────── -->
 <nav class="navbar">
   <a href="#" class="nav-logo" onclick="showHome()">
-    <span class="logo-hex dc-tutor-logo" id="dcTutorLauncher" role="button" tabindex="0" aria-label="Open My Tutor" title="My Tutor">☝</span>
+    <span class="logo-hex" aria-hidden="true">D</span>
     <span>DocCraft <span class="logo-pro">Pro</span></span>
   </a>
 
@@ -3426,13 +3449,52 @@ function addMsg(text, who) {
   msgs.innerHTML += `<div class="msg ${isAI ? 'ai-msg' : 'user-msg'}"><div class="msg-avatar">${isAI ? 'AI' : 'You'}</div><div class="msg-bubble">${escapeHtml(text)}</div></div>`;
   msgs.scrollTop = msgs.scrollHeight;
 }
+let dcChatThinkingTimer = null;
+let dcPreviewThinkingTimer = null;
+function thinkingCardMarkup(title, subtitle, preview = false) {
+  return `<div class="dc-thinking-card${preview ? ' preview' : ''}">
+    <div class="dc-thinking-art" aria-hidden="true"><span class="dc-thinking-orbit"></span><span class="dc-thinking-paper"><i></i><i></i><i></i></span></div>
+    <div class="dc-thinking-copy"><div class="dc-thinking-kicker">DOCCRAFT AI · AT WORK</div>
+      <p class="dc-thinking-title" data-thinking-title>${escapeHtml(title)}</p>
+      <p class="dc-thinking-subtitle" data-thinking-subtitle>${escapeHtml(subtitle)}</p>
+      <span class="dc-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div></div>`;
+}
+function startThinkingStages(root, stages, timerName) {
+  let index = 0;
+  const timer = window.setInterval(() => {
+    if (!root || !root.isConnected) { window.clearInterval(timer); return; }
+    index = (index + 1) % stages.length;
+    const title = root.querySelector('[data-thinking-title]');
+    const subtitle = root.querySelector('[data-thinking-subtitle]');
+    if (title) title.textContent = stages[index][0];
+    if (subtitle) subtitle.textContent = stages[index][1];
+  }, 2100);
+  if (timerName === 'chat') dcChatThinkingTimer = timer;
+  else dcPreviewThinkingTimer = timer;
+}
 function addSpinner(label) {
   const msgs = document.getElementById('messages');
-  const text = label || 'Thinking…';
-  msgs.innerHTML += `<div class="spinner-wrap" id="spinnerMsg"><div class="spinner"></div> ${escapeHtml(text)}</div>`;
+  if (!msgs) return;
+  removeSpinner();
+  const generating = /generat|document/i.test(label || '');
+  const stages = generating
+    ? [['Understanding your brief','Checking the details you approved'],['Structuring your content','Giving each section a clear place'],['Crafting your document','Turning your information into a polished draft'],['Refining the presentation','Checking flow, clarity and consistency']]
+    : [['Reading your message','Taking in the details you shared'],['Connecting the context','Considering what matters most'],['Preparing a response','Putting together a useful next step']];
+  const first = stages[0];
+  const wrap = document.createElement('div');
+  wrap.id = 'spinnerMsg';
+  wrap.innerHTML = thinkingCardMarkup(first[0], first[1]);
+  msgs.appendChild(wrap);
   msgs.scrollTop = msgs.scrollHeight;
+  startThinkingStages(wrap, stages, 'chat');
 }
-function removeSpinner() { const s = document.getElementById('spinnerMsg'); if (s) s.remove(); }
+function removeSpinner() {
+  if (dcChatThinkingTimer) window.clearInterval(dcChatThinkingTimer);
+  dcChatThinkingTimer = null;
+  const s = document.getElementById('spinnerMsg');
+  if (s) s.remove();
+}
 
 async function buildFromForm() {
   if (!v('f_name')) {
@@ -3702,7 +3764,13 @@ function showGenerationFailure(message) {
 }
 
 function setPreviewLoading() {
-  document.getElementById('docSheet').innerHTML = `<div class="placeholder"><div class="spinner" style="width:32px;height:32px;border-width:3px"></div><p style="margin-top:16px">Generating your document...</p></div>`;
+  const sheet = document.getElementById('docSheet');
+  if (!sheet) return;
+  if (dcPreviewThinkingTimer) window.clearInterval(dcPreviewThinkingTimer);
+  const stages = [['Reading your information','Identifying the key details to carry through'],['Building the structure','Organising sections into a clear professional flow'],['Writing your document','Shaping your content into a complete draft'],['Polishing the result','Checking readability, tone and consistency']];
+  sheet.innerHTML = `<div class="placeholder" style="display:grid;place-items:center;min-height:300px;padding:24px">${thinkingCardMarkup(stages[0][0],stages[0][1],true)}</div>`;
+  const card = sheet.querySelector('.dc-thinking-card');
+  startThinkingStages(card, stages, 'preview');
 }
 
 let previewOnly = false;
@@ -4548,7 +4616,6 @@ async function logoutDocCraft(){
  function fitStudioViewport(){const o=$('dcFocusStudio');if(!o||o.hidden)return;const v=window.visualViewport;const h=v?v.height:window.innerHeight;o.style.height=h+'px';o.style.top=(v?v.offsetTop:0)+'px';o.classList.toggle('dc-keyboard-open',!!v&&window.innerHeight-h>100);requestAnimationFrame(()=>resizeFocusEditor(false));}window.addEventListener('resize',()=>{fitStudioViewport();if($('dcFocusStudio')&&!$('dcFocusStudio').hidden)visible($('dcFocusEditor'));});if(window.visualViewport){window.visualViewport.addEventListener('resize',fitStudioViewport);window.visualViewport.addEventListener('scroll',fitStudioViewport);}
 })();
 </script>
-<script src="/static/my_tutor.js?v=20261121v5" defer></script>
 <script src="/static/premium_templates.js?v=1" defer></script>
 </body>
 </html>
