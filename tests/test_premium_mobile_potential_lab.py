@@ -8,7 +8,8 @@ def test_premium_gallery_has_gold_star_and_document_preview_cards():
     assert 'class="premium-star"' in js
     assert "color:#e6ad23" in js
     assert "premium-card-select" in js
-    assert "<i></i><i></i><i></i>" in js
+    assert "premium-preview-frame" in js
+    assert "static/images/" in js
     assert "premium-executive" in js
     assert "premium-aurora" in js
     assert "premium-creative" in js
