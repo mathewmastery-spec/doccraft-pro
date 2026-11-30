@@ -67,43 +67,61 @@
     @media(max-width:560px){.page{width:min(100% - 28px,520px)}.topbar{height:66px}.top-note{font-size:10px}.layout{padding:28px 0 32px;gap:22px}.eyebrow{font-size:9px}h1{font-size:39px;margin:17px 0 10px}.story-copy{font-size:13px}.feature-list{grid-template-columns:1fr;gap:11px;margin-top:22px}.feature{display:flex}.feature-icon{margin:0}.auth-card{padding:23px 19px;border-radius:19px}.card-heading{font-size:23px}.foot{flex-direction:column}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
-    /* First-visit discovery introduction */
-    .dc-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 15% 15%,rgba(157,126,211,.24),transparent 36%),radial-gradient(ellipse at 85% 82%,rgba(103,142,202,.22),transparent 38%),linear-gradient(135deg,#111a35,#202044 55%,#30294d);color:#fff;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+    /* World-class first-visit brand experience */
+    .dc-intro{--violet:#a99bff;--ice:#dce8ff;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;padding:clamp(24px,5vw,72px);color:#f7f8ff;background:#070b19;isolation:isolate;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.2,.7,.2,1),visibility .9s}
+    .dc-intro:before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at 73% 43%,rgba(101,91,207,.26),transparent 31%),radial-gradient(ellipse at 17% 83%,rgba(43,113,173,.2),transparent 34%),linear-gradient(125deg,#080d1c 0%,#11152c 48%,#17152e 100%)}
+    .dc-intro:after{content:"";position:absolute;inset:0;z-index:-2;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");pointer-events:none}
     .dc-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-    .dc-intro-inner{width:min(980px,100%);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(28px,6vw,80px)}
-    .dc-intro-copy{max-width:470px}
-    .dc-intro-brand{display:flex;align-items:center;gap:10px;margin-bottom:38px;font-size:13px;font-weight:800;letter-spacing:.13em}
-    .dc-intro-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#8b7cf6,#c18bd7);box-shadow:0 8px 26px #9a82ee55;font-size:18px}
-    .dc-intro-kicker{color:#bcb5ff;font-size:10px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
-    .dc-intro-title{margin:15px 0 13px;color:#fff;font:700 clamp(36px,5.3vw,64px)/1.04 'Playfair Display',Georgia,serif;letter-spacing:-.045em}
-    .dc-intro-title span{color:#c4b8ff}
-    .dc-intro-description{max-width:420px;color:#d0d4e8;font-size:14px;line-height:1.8}
-    .dc-intro-progress{display:flex;gap:7px;margin-top:32px}
-    .dc-intro-progress i{width:28px;height:4px;border-radius:9px;background:#ffffff35;transition:width .3s,background .3s}
-    .dc-intro-progress i.active{width:48px;background:#b8aaff}
-    .dc-intro-visual{position:relative;min-height:420px;display:grid;place-items:center;perspective:1000px}
-    .dc-intro-orbit{position:absolute;width:360px;height:360px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 80px #9b8cff16,inset 0 0 70px #9b8cff0c}
-    .dc-intro-orbit:before,.dc-intro-orbit:after{content:"";position:absolute;border:1px solid #ffffff16;border-radius:50%;inset:28px}
-    .dc-intro-orbit:after{inset:62px}
-    .dc-intro-doc{position:absolute;width:205px;height:278px;padding:23px 20px;border:1px solid #ffffffb8;border-radius:13px;background:linear-gradient(145deg,#fff,#edf0ff);box-shadow:0 28px 70px #080d27a6;color:#26334f;transform-style:preserve-3d;animation:dcDocFloat 5s ease-in-out infinite}
-    .dc-intro-doc.back{transform:translate(-85px,8px) rotate(-13deg);opacity:.68;animation-delay:-1.7s}
-    .dc-intro-doc.front{transform:translate(38px,-8px) rotate(8deg);animation-delay:-.5s}
-    .dc-intro-doc .doc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px;font-size:8px;font-weight:800;letter-spacing:.12em;color:#6b63b5}
-    .dc-intro-doc .doc-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#b8a8ed,#e8b8d2);margin-bottom:12px}
-    .dc-intro-doc .doc-name{font-size:16px;font-weight:800;letter-spacing:-.03em}
-    .dc-intro-doc .doc-role{margin:4px 0 18px;color:#7c83a0;font-size:8px}
-    .dc-intro-doc .doc-line{height:5px;margin:8px 0;border-radius:8px;background:#dfe3f0}
-    .dc-intro-doc .doc-line:nth-of-type(2){width:84%}.dc-intro-doc .doc-line:nth-of-type(3){width:67%}
-    .dc-intro-doc .doc-section{margin-top:19px;color:#7566b8;font-size:7px;font-weight:800;letter-spacing:.13em}
-    .dc-intro-doc .doc-block{height:4px;margin-top:8px;border-radius:5px;background:#e4e7f1}
-    .dc-intro-glow{position:absolute;width:260px;height:260px;border-radius:50%;background:#8b78ff35;filter:blur(55px)}
-    .dc-intro-skip{position:absolute;top:24px;right:28px;min-height:40px;padding:0 15px;border:1px solid #ffffff45;border-radius:999px;background:#ffffff12;color:#fff;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
-    .dc-intro-skip:hover{background:#ffffff24}
-    .dc-intro-footer{position:absolute;bottom:24px;left:24px;right:24px;text-align:center;color:#c0c5dc;font-size:10px;letter-spacing:.04em}
-    @keyframes dcDocFloat{0%,100%{translate:0 0}50%{translate:0 -13px}}
-    @media(max-width:700px){.dc-intro{padding:72px 22px 58px}.dc-intro-inner{grid-template-columns:1fr;gap:12px;text-align:center}.dc-intro-copy{margin:auto}.dc-intro-brand{justify-content:center;margin-bottom:22px}.dc-intro-title{font-size:clamp(34px,10vw,48px)}.dc-intro-description{margin:auto;font-size:12px}.dc-intro-progress{justify-content:center;margin-top:22px}.dc-intro-visual{min-height:290px;order:-1}.dc-intro-orbit{width:260px;height:260px}.dc-intro-doc{transform:scale(.78)!important}.dc-intro-doc.back{translate:-35px 0}.dc-intro-doc.front{translate:28px 0}.dc-intro-skip{top:15px;right:16px}.dc-intro-footer{bottom:14px;font-size:9px}}
+    .dc-intro-grid{position:absolute;inset:0;z-index:-1;opacity:.13;background-image:linear-gradient(rgba(189,201,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(189,201,255,.12) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse at 58% 50%,#000,transparent 78%)}
+    .dc-intro-top{position:absolute;top:30px;left:clamp(24px,5vw,72px);right:clamp(24px,5vw,72px);display:flex;align-items:center;justify-content:space-between}
+    .dc-intro-brand{display:flex;align-items:center;gap:12px;color:#f5f4ff;font-size:11px;font-weight:800;letter-spacing:.19em}
+    .dc-intro-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid #c6bdff55;border-radius:11px;background:linear-gradient(145deg,#a69aff35,#fff1);box-shadow:0 0 32px #978aff28;color:#d8d1ff;font-size:17px}
+    .dc-intro-edition{color:#aab1cb;font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+    .dc-intro-skip{min-height:38px;padding:0 16px;border:1px solid #ffffff2b;border-radius:999px;background:#ffffff0a;color:#e5e7f6;font:600 11px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+    .dc-intro-skip:hover{background:#ffffff18;border-color:#ffffff65}
+    .dc-intro-inner{width:min(1180px,100%);display:grid;grid-template-columns:minmax(340px,.88fr) minmax(430px,1.12fr);align-items:center;gap:clamp(32px,6vw,92px);padding-top:38px}
+    .dc-intro-copy{position:relative;z-index:2;max-width:540px}
+    .dc-intro-eyebrow{display:flex;align-items:center;gap:11px;color:#b8b0ff;font-size:9px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+    .dc-intro-eyebrow:before{content:"";width:25px;height:1px;background:#a99bff}
+    .dc-intro-title{max-width:570px;margin:24px 0 20px;color:#f8f8ff;font:600 clamp(46px,6.1vw,82px)/.99 'Playfair Display',Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
+    .dc-intro-title span{color:#b9adff;font-style:italic}
+    .dc-intro-description{max-width:430px;margin:0;color:#b8bfd3;font-size:clamp(13px,1.2vw,15px);line-height:1.9;letter-spacing:.005em}
+    .dc-intro-bottom{display:flex;align-items:center;gap:22px;margin-top:38px}
+    .dc-intro-progress{display:flex;gap:6px}
+    .dc-intro-progress i{width:22px;height:3px;border-radius:4px;background:#ffffff32;transition:width .4s,background .4s}
+    .dc-intro-progress i.active{width:42px;background:#b9adff}
+    .dc-intro-step{color:#929ab5;font-size:9px;font-weight:700;letter-spacing:.14em}
+    .dc-intro-visual{position:relative;min-height:min(650px,72vh);display:grid;place-items:center;perspective:1400px;isolation:isolate}
+    .dc-intro-aura{position:absolute;width:min(40vw,510px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#8575ed31 0%,#5e79c41c 37%,transparent 70%);filter:blur(14px);animation:dcAura 8s ease-in-out infinite}
+    .dc-intro-ring{position:absolute;width:min(39vw,480px);aspect-ratio:1;border:1px solid #b9b6ff20;border-radius:50%;box-shadow:0 0 90px #8e82e41a,inset 0 0 80px #8e82e410}
+    .dc-intro-ring:before,.dc-intro-ring:after{content:"";position:absolute;inset:8%;border:1px solid #c4c9ff16;border-radius:50%}
+    .dc-intro-ring:after{inset:19%;border-style:dashed;animation:dcOrbit 38s linear infinite}
+    .dc-intro-doc{position:absolute;width:clamp(170px,19vw,238px);height:clamp(235px,27vw,318px);padding:clamp(16px,2vw,25px);overflow:hidden;border:1px solid #ffffffa8;border-radius:13px;background:linear-gradient(145deg,#fff 0%,#f2f3fc 62%,#e7eaf8 100%);box-shadow:0 34px 90px #030716a8,0 0 0 1px #ffffff20 inset;color:#26304b;transform-style:preserve-3d;backface-visibility:hidden}
+    .dc-intro-doc.primary{z-index:3;transform:translate(27px,-7px) rotateY(-12deg) rotateZ(5deg);animation:dcFloatPrimary 7s ease-in-out infinite}
+    .dc-intro-doc.secondary{z-index:2;transform:translate(-145px,22px) rotateY(13deg) rotateZ(-10deg) scale(.9);opacity:.9;animation:dcFloatSecondary 8s ease-in-out infinite}
+    .dc-intro-doc.tertiary{z-index:1;transform:translate(135px,70px) rotateY(-18deg) rotateZ(13deg) scale(.76);opacity:.68;animation:dcFloatTertiary 9s ease-in-out infinite}
+    .dc-doc-brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;color:#7770b4;font-size:7px;font-weight:900;letter-spacing:.16em}
+    .dc-doc-monogram{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#c8baff,#e9c5d7);color:#5c528b;font-size:10px;font-weight:800}
+    .dc-doc-name{margin:10px 0 4px;color:#202943;font:700 17px 'DM Sans',sans-serif;letter-spacing:-.04em}
+    .dc-doc-role{color:#77819a;font-size:8px;letter-spacing:.03em}
+    .dc-doc-rule{height:1px;margin:16px 0;background:#dce0ec}
+    .dc-doc-label{margin:13px 0 8px;color:#7770b4;font-size:6px;font-weight:900;letter-spacing:.18em}
+    .dc-doc-line{height:4px;margin:7px 0;border-radius:8px;background:#dce1ed}
+    .dc-doc-line.wide{width:94%}.dc-doc-line.mid{width:73%}.dc-doc-line.short{width:49%}
+    .dc-doc-tag{position:absolute;right:18px;bottom:17px;padding:6px 8px;border:1px solid #d9d9ee;border-radius:5px;color:#7169a8;font-size:6px;font-weight:800;letter-spacing:.12em}
+    .dc-intro-float{position:absolute;z-index:4;display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid #ffffff30;border-radius:10px;background:linear-gradient(135deg,#ffffff18,#ffffff09);box-shadow:0 14px 38px #03071666;backdrop-filter:blur(18px);color:#e8eaff;font-size:9px;font-weight:700;letter-spacing:.04em}
+    .dc-intro-float.one{top:19%;right:2%;animation:dcChip 6s ease-in-out infinite}.dc-intro-float.two{bottom:18%;left:0;animation:dcChip 7s ease-in-out -2s infinite}
+    .dc-intro-float b{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:#b4a6ff26;color:#d7ceff;font-size:11px}
+    .dc-intro-footnote{position:absolute;bottom:26px;left:clamp(24px,5vw,72px);color:#818ba8;font-size:9px;letter-spacing:.13em}
+    @keyframes dcFloatPrimary{0%,100%{translate:0 0}50%{translate:0 -17px}}
+    @keyframes dcFloatSecondary{0%,100%{translate:0 0}50%{translate:-4px -13px}}
+    @keyframes dcFloatTertiary{0%,100%{translate:0 0}50%{translate:0 16px}}
+    @keyframes dcOrbit{to{transform:rotate(360deg)}}
+    @keyframes dcAura{0%,100%{transform:scale(.94);opacity:.7}50%{transform:scale(1.06);opacity:1}}
+    @keyframes dcChip{0%,100%{translate:0 0}50%{translate:0 -9px}}
+    @media(max-width:850px){.dc-intro{padding:80px 28px 65px}.dc-intro-inner{grid-template-columns:1fr;gap:0;width:min(680px,100%);padding:0}.dc-intro-copy{text-align:center;margin:auto}.dc-intro-eyebrow{justify-content:center}.dc-intro-title{max-width:600px;margin:16px auto 12px;font-size:clamp(40px,8vw,64px)}.dc-intro-description{margin:auto;font-size:13px}.dc-intro-bottom{justify-content:center;margin-top:20px}.dc-intro-visual{min-height:clamp(270px,42vh,390px);grid-row:1;margin-bottom:-4px}.dc-intro-ring{width:min(62vw,340px)}.dc-intro-aura{width:min(66vw,370px)}.dc-intro-doc{width:clamp(145px,27vw,190px);height:clamp(205px,36vw,260px)}.dc-intro-doc.secondary{transform:translate(-90px,12px) rotateY(13deg) rotateZ(-10deg) scale(.86)}.dc-intro-doc.primary{transform:translate(18px,-5px) rotateY(-12deg) rotateZ(5deg)}.dc-intro-doc.tertiary{transform:translate(88px,40px) rotateY(-18deg) rotateZ(13deg) scale(.72)}.dc-intro-float.one{right:2%;top:9%}.dc-intro-float.two{left:2%;bottom:9%}.dc-intro-footnote{left:0;right:0;text-align:center;bottom:18px}}
+    @media(max-width:520px){.dc-intro{padding:68px 20px 62px}.dc-intro-top{top:15px;left:18px;right:18px}.dc-intro-brand{font-size:9px;letter-spacing:.14em}.dc-intro-mark{width:29px;height:29px}.dc-intro-edition{display:none}.dc-intro-skip{min-height:34px;padding:0 12px;font-size:10px}.dc-intro-visual{min-height:255px}.dc-intro-ring{width:250px}.dc-intro-aura{width:280px}.dc-intro-doc{width:145px;height:205px;padding:15px}.dc-intro-doc.secondary{transform:translate(-57px,8px) rotateZ(-10deg) scale(.82)}.dc-intro-doc.primary{transform:translate(8px,-3px) rotateZ(5deg) scale(.92)}.dc-intro-doc.tertiary{transform:translate(58px,32px) rotateZ(13deg) scale(.7)}.dc-doc-name{font-size:13px}.dc-intro-float{padding:7px 9px;font-size:7px}.dc-intro-float.one{right:-4px;top:6%}.dc-intro-float.two{left:-4px;bottom:5%}.dc-intro-title{font-size:clamp(38px,10vw,48px)}.dc-intro-description{font-size:12px;line-height:1.7}.dc-intro-footnote{font-size:7px;letter-spacing:.08em}}
     @media(prefers-reduced-motion:reduce){.dc-intro,.dc-intro *{animation:none!important;transition:none!important}}
-
   </style>
 <link rel="stylesheet" href="/static/my_tutor.css?v=20261121v5">
   <link rel="stylesheet" href="/static/saas_refresh.css?v=1">
@@ -111,22 +129,29 @@
 <body class="dc-saas-auth">
 
   <section class="dc-intro" id="dcIntro" aria-label="Welcome to DocCraft Pro" aria-live="polite">
-    <button class="dc-intro-skip" id="dcIntroSkip" type="button">Skip introduction ↗</button>
+    <div class="dc-intro-grid"></div>
+    <header class="dc-intro-top">
+      <div class="dc-intro-brand"><span class="dc-intro-mark">✳</span><span>DOCCRAFT PRO</span></div>
+      <span class="dc-intro-edition">THE PROFESSIONAL DOCUMENT STUDIO</span>
+      <button class="dc-intro-skip" id="dcIntroSkip" type="button">Skip intro&nbsp; ↗</button>
+    </header>
     <div class="dc-intro-inner">
       <div class="dc-intro-copy">
-        <div class="dc-intro-brand"><span class="dc-intro-mark">✦</span> DOCCRAFT PRO</div>
-        <div class="dc-intro-kicker" id="dcIntroKicker">A new chapter begins</div>
+        <div class="dc-intro-eyebrow" id="dcIntroKicker">A new chapter begins</div>
         <h1 class="dc-intro-title" id="dcIntroTitle">Your potential deserves <span>to be seen.</span></h1>
-        <p class="dc-intro-description" id="dcIntroDescription">Every experience holds a story. Bring your skills, ideas and ambitions together—and turn them into your next opportunity.</p>
-        <div class="dc-intro-progress" aria-hidden="true"><i class="active"></i><i></i><i></i></div>
+        <p class="dc-intro-description" id="dcIntroDescription">Your experience is more than a list of tasks. Discover the strengths, skills and ambition that make your story worth presenting.</p>
+        <div class="dc-intro-bottom"><div class="dc-intro-progress" aria-hidden="true"><i class="active"></i><i></i><i></i></div><span class="dc-intro-step" id="dcIntroStep">01 / 03</span></div>
       </div>
       <div class="dc-intro-visual" aria-hidden="true">
-        <div class="dc-intro-glow"></div><div class="dc-intro-orbit"></div>
-        <div class="dc-intro-doc back"><div class="doc-top"><span>YOUR STORY</span><span>01</span></div><div class="doc-avatar"></div><div class="doc-name">Your journey</div><div class="doc-role">Skills · Experience · Growth</div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-section">WHAT YOU BRING</div><div class="doc-block"></div><div class="doc-block" style="width:75%"></div></div>
-        <div class="dc-intro-doc front"><div class="doc-top"><span>DOCCRAFT STUDIO</span><span>✦</span></div><div class="doc-avatar"></div><div class="doc-name">A future in focus</div><div class="doc-role">Professional profile</div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-section">YOUR POTENTIAL</div><div class="doc-block"></div><div class="doc-block" style="width:75%"></div></div>
+        <div class="dc-intro-aura"></div><div class="dc-intro-ring"></div>
+        <article class="dc-intro-doc tertiary"><div class="dc-doc-brand"><span>DOCCRAFT / PORTFOLIO</span><span>03</span></div><div class="dc-doc-monogram">P</div><div class="dc-doc-name">Selected work</div><div class="dc-doc-role">Projects &amp; achievements</div><div class="dc-doc-rule"></div><div class="dc-doc-label">FEATURED PROJECT</div><div class="dc-doc-line wide"></div><div class="dc-doc-line mid"></div><div class="dc-doc-label">CAPABILITIES</div><div class="dc-doc-line wide"></div><div class="dc-doc-line short"></div><span class="dc-doc-tag">PORTFOLIO</span></article>
+        <article class="dc-intro-doc secondary"><div class="dc-doc-brand"><span>DOCCRAFT / RESUME</span><span>02</span></div><div class="dc-doc-monogram">CV</div><div class="dc-doc-name">Professional profile</div><div class="dc-doc-role">Experience · Skills · Education</div><div class="dc-doc-rule"></div><div class="dc-doc-label">EXPERIENCE</div><div class="dc-doc-line wide"></div><div class="dc-doc-line mid"></div><div class="dc-doc-label">CORE SKILLS</div><div class="dc-doc-line wide"></div><div class="dc-doc-line short"></div><span class="dc-doc-tag">RESUME</span></article>
+        <article class="dc-intro-doc primary"><div class="dc-doc-brand"><span>DOCCRAFT / PROFILE</span><span>01</span></div><div class="dc-doc-monogram">A</div><div class="dc-doc-name">Your name here</div><div class="dc-doc-role">Your next chapter starts here</div><div class="dc-doc-rule"></div><div class="dc-doc-label">YOUR PROFESSIONAL STORY</div><div class="dc-doc-line wide"></div><div class="dc-doc-line mid"></div><div class="dc-doc-line short"></div><div class="dc-doc-label">WHAT YOU BRING</div><div class="dc-doc-line wide"></div><div class="dc-doc-line mid"></div><span class="dc-doc-tag">PROFILE</span></article>
+        <div class="dc-intro-float one"><b>✦</b> Skills, made visible</div>
+        <div class="dc-intro-float two"><b>↗</b> Your next opportunity</div>
       </div>
     </div>
-    <div class="dc-intro-footer">CREATE WITH PURPOSE · PRESENT WITH CONFIDENCE · DISCOVER WHAT'S POSSIBLE</div>
+    <div class="dc-intro-footnote">CREATE WITH PURPOSE&nbsp; · &nbsp;PRESENT WITH CONFIDENCE&nbsp; · &nbsp;MOVE FORWARD</div>
   </section>
 
   <div class="page">
@@ -237,36 +262,31 @@
   const title=document.getElementById('dcIntroTitle');
   const kicker=document.getElementById('dcIntroKicker');
   const description=document.getElementById('dcIntroDescription');
+  const step=document.getElementById('dcIntroStep');
   const bars=[...splash.querySelectorAll('.dc-intro-progress i')];
   const scenes=[
-    {k:'A new chapter begins',t:'Your potential deserves <span>to be seen.</span>',d:'Every experience holds a story. Bring your skills, ideas and ambitions together—and turn them into your next opportunity.'},
-    {k:'Discover what you can become',t:'Your story has <span>more to offer.</span>',d:'Explore your strengths, shape your professional identity and find new ways to communicate what makes you capable.'},
-    {k:'Make your next move',t:'Turn possibility into <span>progress.</span>',d:'Create polished CVs, resumes, portfolios and documents that help your next opportunity see the best of your work.'}
+    {k:'A new chapter begins',t:'Your potential deserves <span>to be seen.</span>',d:'Your experience is more than a list of tasks. Discover the strengths, skills and ambition that make your story worth presenting.'},
+    {k:'Discover what sets you apart',t:'Your story has <span>more to offer.</span>',d:'Bring your achievements, ideas and capabilities into focus. Give every part of your journey a clear, confident professional voice.'},
+    {k:'Make your next move',t:'Turn possibility into <span>progress.</span>',d:'Create exceptional CVs, resumes, portfolios and documents—designed to help your next opportunity recognise your potential.'}
   ];
   let scene=0,finished=false,timer=null;
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function showScene(index){
     scene=index;const item=scenes[index];
     kicker.textContent=item.k;title.innerHTML=item.t;description.textContent=item.d;
+    step.textContent=String(index+1).padStart(2,'0')+' / 03';
     bars.forEach((bar,i)=>bar.classList.toggle('active',i===index));
   }
   function finish(){
     if(finished)return;finished=true;
     if(timer)clearInterval(timer);
     splash.classList.add('is-leaving');
-    document.body.classList.remove('dc-intro-active');
-    window.setTimeout(()=>splash.remove(),700);
+    window.setTimeout(()=>splash.remove(),950);
     try{localStorage.setItem('dcIntroSeen','1');}catch(_){}
   }
-  try{
-    if(localStorage.getItem('dcIntroSeen')==='1'){splash.remove();return;}
-  }catch(_){}
-  document.body.classList.add('dc-intro-active');
+  try{if(localStorage.getItem('dcIntroSeen')==='1'){splash.remove();return;}}catch(_){}
   skip.addEventListener('click',finish);
-  timer=window.setInterval(()=>{
-    if(scene<2)showScene(scene+1);
-    else finish();
-  },reduced?900:1900);
+  timer=window.setInterval(()=>{if(scene<2)showScene(scene+1);else finish();},reduced?1200:2400);
 })();
 </script>
 
