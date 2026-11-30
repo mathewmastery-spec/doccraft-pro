@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import time
 from collections import defaultdict, deque
@@ -13,6 +14,25 @@ care_bp = Blueprint("care_bp", __name__)
 _CARE_RATE_WINDOW_SECONDS = 60
 _CARE_RATE_LIMIT = 8
 _CARE_REQUESTS = defaultdict(deque)
+
+
+DOCUMENT_GUIDE_PROMPT = """
+You guide a person through creating a professional document. Do not behave like an interviewer or conduct a long interrogation. Make this feel like a beautifully designed, encouraging SaaS setup flow.
+
+Return ONLY one valid JSON object with exactly these keys:
+{"message":"brief warm acknowledgement and at most ONE focused question, or a recap if ready","options":["2 to 4 short selectable answers, or []"],"ready_to_generate":false}
+
+Ask one simple question per turn. Never stack unrelated questions. Prefer 2–4 short, contextual, tappable answer options when useful; users can always type a custom answer. Never repeat answered questions. Ask only for details that materially improve accuracy. Use progressive disclosure: purpose/audience first, then the most important missing facts, then optional finishing preferences.
+
+Accept rough notes and help organise them. Allow the user to say not sure, skip, or draft with what I have. Use clearly labelled placeholders or neutral wording; never invent facts.
+
+For CV/resume/academic CV, focus on target role or purpose, education/experience, relevant projects/achievements, skills, and critical missing dates/contact details. Distinguish academic CV evidence.
+For cover letters, focus on role/programme, organisation, genuine motivation and relevant user evidence. Never invent employer facts or applicant experience.
+For portfolios, focus on field, strongest projects, skills and available links/contact details.
+For official letters, focus on subtype, recipient, purpose/request, essential facts/dates and desired outcome.
+
+If enough information exists for a useful truthful first draft, set ready_to_generate=true. Do not prolong the flow for nice-to-have details. When ready, briefly recap what will be created and say the user can review and edit the draft. Never claim it is already generated. Never invent personal facts, qualifications, dates, achievements, relationships or evidence. Opportunity descriptions are target requirements, not applicant experience. Options must be plain short strings, not HTML or Markdown. Keep the message concise and human.
+""".strip()
 
 
 CARE_SYSTEM_PROMPT = """
@@ -110,6 +130,7 @@ def care_chat():
         context = {}
     doc_type = str(context.get("document_type") or "")[:80]
     name = str(context.get("display_name") or "").strip()[:80]
+    guided_document_flow = context.get("workflow") == "document_builder"
     context_note = ""
     if doc_type:
         context_note += "\nCurrent document area: " + doc_type
@@ -140,6 +161,10 @@ def care_chat():
         if not api_key:
             return jsonify({"success": False, "error": "DocCraft Care is temporarily unavailable because the AI service is not configured. Please try again later."}), 503
 
+        system_prompt = CARE_SYSTEM_PROMPT + context_note
+        if guided_document_flow:
+            system_prompt += "\n\n" + DOCUMENT_GUIDE_PROMPT
+
         if provider == "gemini":
             from google import genai
             from google.genai import types
@@ -159,9 +184,10 @@ def care_chat():
                 model=model,
                 contents=contents,
                 config=types.GenerateContentConfig(
-                    system_instruction=CARE_SYSTEM_PROMPT,
+                    system_instruction=system_prompt,
                     temperature=0.6,
                     max_output_tokens=1200,
+                    **({"response_mime_type": "application/json"} if guided_document_flow else {}),
                 ),
             )
             answer = (result.text or "").strip()
@@ -173,7 +199,7 @@ def care_chat():
             else:
                 client = OpenAI(api_key=api_key)
 
-            messages = [{"role": "system", "content": CARE_SYSTEM_PROMPT + context_note}]
+            messages = [{"role": "system", "content": system_prompt}]
             messages.extend(safe_history)
             messages.append({"role": "user", "content": message.strip()})
             completion_args = {
@@ -182,6 +208,8 @@ def care_chat():
                 "max_tokens": 1200,
                 "temperature": 0.6,
             }
+            if guided_document_flow:
+                completion_args["response_format"] = {"type": "json_object"}
             if provider == "groq" and model.startswith("openai/gpt-oss"):
                 completion_args.pop("max_tokens", None)
                 completion_args["max_completion_tokens"] = 1200
@@ -192,6 +220,23 @@ def care_chat():
 
         if not answer:
             return jsonify({"success": False, "error": "I couldn't prepare a useful reply just now. Please try rephrasing your message."}), 502
+        if guided_document_flow:
+            try:
+                guided = json.loads(answer)
+                if not isinstance(guided, dict):
+                    raise ValueError("Guided response must be an object.")
+                message_text = guided.get("message")
+                if not isinstance(message_text, str) or not message_text.strip():
+                    raise ValueError("Guided response is missing its message.")
+                options = guided.get("options", [])
+                if not isinstance(options, list):
+                    options = []
+                options = [str(option).strip()[:90] for option in options if isinstance(option, str) and option.strip()][:4]
+                ready = guided.get("ready_to_generate") is True
+                return jsonify({"success": True, "reply": message_text.strip()[:1600], "options": options, "ready_to_generate": ready, "guided": True})
+            except (ValueError, TypeError, json.JSONDecodeError):
+                current_app.logger.warning("Guided document assistant returned an invalid structured response.")
+                return jsonify({"success": True, "reply": answer[:1600], "options": [], "ready_to_generate": False, "guided": True})
         return jsonify({"success": True, "reply": answer})
     except ValueError as exc:
         current_app.logger.warning("DocCraft Care configuration issue: %s", exc)
