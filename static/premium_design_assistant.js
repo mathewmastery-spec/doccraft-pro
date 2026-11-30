@@ -58,14 +58,14 @@
     ensure();
     pending = collect();
     cursor = 0;
-    if (!pending.length) return complete('Your form already contains the available details. Your premium design is ready.');
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
+    if (!pending.length) return complete('Your form already contains the available details. Your premium design is ready.');
     paint();
   }
   function paint() {
     const item = pending[cursor];
-    if (!item) return complete('Your details have been added to the original form.');
+    if (!item) return complete('Your answers have been saved to the original form. You can return to add any details you skipped.');
     original = item.el;
     $('dcpTitle').textContent = 'A few details to complete.';
     $('dcpSection').textContent = item.section;
