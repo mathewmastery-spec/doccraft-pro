@@ -7,6 +7,7 @@ on:
       - main
       - feature/billing-credit-system
       - feature/secure-account-auth
+      - ux-redesign
   pull_request:
     branches:
       - main
