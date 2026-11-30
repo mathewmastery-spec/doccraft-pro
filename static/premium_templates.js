@@ -26,8 +26,8 @@
     }));
     gallery.querySelector('#premiumProfilePhoto').addEventListener('change',event=>{
       const file=event.target.files&&event.target.files[0];if(!file)return;
-      if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>2*1024*1024){event.target.value='';if(typeof showToast==='function')showToast('Choose a JPG, PNG or WebP image up to 2 MB.');return;}
-      const reader=new FileReader();reader.onload=()=>{photoData=String(reader.result||'');applyPhoto();};reader.readAsDataURL(file);
+      if(!/^image\\/(jpeg|png|webp)$/.test(file.type)){event.target.value='';if(typeof showToast==='function')showToast('Choose a JPG, PNG or WebP image.');return;}
+      const reader=new FileReader();reader.onload=()=>{const source=new Image();source.onload=()=>{const canvas=document.createElement('canvas');const scale=Math.min(1,900/Math.max(source.width,source.height));canvas.width=Math.round(source.width*scale);canvas.height=Math.round(source.height*scale);canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);photoData=canvas.toDataURL('image/webp',.86);applyPhoto();};source.src=String(reader.result||'');};reader.readAsDataURL(file);
     });
     gallery.querySelector('#premiumRemovePhoto').addEventListener('click',()=>{photoData='';const input=gallery.querySelector('#premiumProfilePhoto');if(input)input.value='';document.querySelectorAll('#docSheet .premium-profile-photo').forEach(img=>img.remove());});
     const style=document.createElement('style');
