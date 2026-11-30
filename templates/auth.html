@@ -256,10 +256,10 @@
     splash.classList.add('is-leaving');
     document.body.classList.remove('dc-intro-active');
     window.setTimeout(()=>splash.remove(),700);
-    try{sessionStorage.setItem('dcIntroSeen','1');}catch(_){}
+    try{localStorage.setItem('dcIntroSeen','1');}catch(_){}
   }
   try{
-    if(sessionStorage.getItem('dcIntroSeen')==='1'){splash.remove();return;}
+    if(localStorage.getItem('dcIntroSeen')==='1'){splash.remove();return;}
   }catch(_){}
   document.body.classList.add('dc-intro-active');
   skip.addEventListener('click',finish);
