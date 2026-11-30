@@ -42,6 +42,9 @@ def test_premium_gallery_uses_real_cv_preview_artwork_and_accepts_profile_photos
         assert artwork.stat().st_size > 1000
     assert "premium-preview-frame" in gallery
     assert "/static/images/" in gallery
-    assert "canvas.toDataURL('image/webp',.86)" in gallery
+    assert "canvas.toDataURL('image/webp',.9)" in gallery
+    assert 'accept="image/*"' in gallery
+    assert "createImageBitmap(file)" in gallery
+    assert "file.type.startsWith('image/')" in gallery
     assert "file.size>2*1024*1024" not in gallery
     assert ".tpl-classic,.tpl-modern" in gallery
