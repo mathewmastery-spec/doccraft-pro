@@ -69,8 +69,8 @@ def test_career_mode_switch_is_home_level_and_preserves_document_studio(client):
     assert b'class="nav-workspaces"' in page
     assert b'data-mode-choice="documents"' in page
     assert b'data-mode-choice="career"' in page
-    assert b'>Document Studio</b>' in page
-    assert b'>Smart Potential Lab</b>' in page
+    assert b'DOCUMENT STUDIO' in page
+    assert b'SMART POTENTIAL LAB' in page
     assert b'id="documentStudioHome"' in page
     assert b'id="careerLaunchHome"' in page
     assert b'id="appScreen"' in page
