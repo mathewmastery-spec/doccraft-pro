@@ -122,3 +122,80 @@ def test_career_opportunity_context_is_bounded_and_not_applicant_fact(client, ap
     assert "Example Ltd" in prompt
     assert "not evidence" in prompt
     assert "Never" in prompt
+
+
+
+def test_document_builder_uses_encouraging_structured_guidance(client, app, monkeypatch):
+    from types import SimpleNamespace
+    import json
+    import care_routes
+
+    captured = {}
+
+    class FakeCompletions:
+        @staticmethod
+        def create(**kwargs):
+            captured["kwargs"] = kwargs
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps({
+                    "message": "Great, we have a useful starting point. What kind of opportunity is this for?",
+                    "options": ["A full-time role", "An internship", "A scholarship", "Something else"],
+                    "ready_to_generate": False,
+                }))) ]
+            )
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=FakeCompletions())
+
+    monkeypatch.setattr(care_routes, "OpenAI", FakeOpenAI)
+    app.config.update({"AI_PROVIDER": "openai", "OPENAI_API_KEY": "test-key"})
+
+    response = client.post(
+        "/api/care/chat",
+        json={
+            "message": "I need a professional CV.",
+            "history": [],
+            "context": {"document_type": "resume", "workflow": "document_builder"},
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["guided"] is True
+    assert body["ready_to_generate"] is False
+    assert len(body["options"]) == 4
+    assert captured["kwargs"]["response_format"] == {"type": "json_object"}
+    system_prompt = captured["kwargs"]["messages"][0]["content"]
+    assert "Ask one simple question per turn" in system_prompt
+    assert "Never invent personal facts" in system_prompt
+
+
+def test_document_builder_accepts_ready_to_generate_signal(client, app, monkeypatch):
+    from types import SimpleNamespace
+    import json
+    import care_routes
+
+    class FakeCompletions:
+        @staticmethod
+        def create(**kwargs):
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps({
+                    "message": "That's enough to create a strong first draft. You can review and refine it afterwards.",
+                    "options": [],
+                    "ready_to_generate": True,
+                }))) ]
+            )
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=FakeCompletions())
+
+    monkeypatch.setattr(care_routes, "OpenAI", FakeOpenAI)
+    app.config.update({"AI_PROVIDER": "openai", "OPENAI_API_KEY": "test-key"})
+    response = client.post(
+        "/api/care/chat",
+        json={"message": "Draft with what I have.", "context": {"document_type": "portfolio", "workflow": "document_builder"}},
+    )
+    assert response.status_code == 200
+    assert response.get_json()["ready_to_generate"] is True
