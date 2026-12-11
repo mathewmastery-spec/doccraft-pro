@@ -1112,6 +1112,16 @@ body{
 #chatApproval[aria-busy="true"]{opacity:1}
 @media(max-width:700px){.live-draft-status{order:3;flex:1 0 100%;justify-content:center;margin:4px 0}.preview-actions{flex-wrap:wrap}#chatApproval{align-items:stretch;flex-direction:column}#approveGenerateBtn{width:100%}}
 
+
+.finalizing-banner{display:flex;align-items:center;gap:11px;margin:10px 14px 0;padding:10px 13px;border:1px solid rgba(99,102,241,.22);border-radius:12px;background:linear-gradient(100deg,rgba(99,102,241,.08),rgba(59,130,246,.045));color:var(--text)}
+.finalizing-banner[hidden]{display:none!important}
+.finalizing-banner strong,.finalizing-banner small{display:block}
+.finalizing-banner strong{font-size:11px;font-weight:800}
+.finalizing-banner small{margin-top:3px;color:var(--text2);font-size:10px;line-height:1.4}
+.finalizing-spinner{width:19px;height:19px;flex:0 0 19px;border:2px solid rgba(99,102,241,.18);border-top-color:#7566dc;border-radius:50%;animation:dcFinalizeSpin .8s linear infinite}
+@keyframes dcFinalizeSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.finalizing-spinner{animation:none}}
+
 </style>
 
 <!-- DocCraft Pro visual refresh: presentation-only overrides; application markup and logic remain unchanged. -->
@@ -2389,6 +2399,10 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
           <button id="copyDocumentBtn" class="btn btn-sm btn-outline" onclick="copyDocument()">Copy</button>
           <button class="btn btn-sm btn-primary" id="downloadDocumentBtn" onclick="downloadDocument()">Download PDF</button>
         </div>
+      </div>
+      <div id="finalizingBanner" class="finalizing-banner" hidden role="status" aria-live="polite">
+        <span class="finalizing-spinner" aria-hidden="true"></span>
+        <span><strong>Preparing your final document</strong><small>Keeping your reviewed draft visible while we complete the final checks.</small></span>
       </div>
       <div class="preview-body">
         <div class="doc-sheet" id="docSheet">
@@ -3885,7 +3899,8 @@ async function approveAndGenerate() {
   approveBtn.textContent = 'Creating your final document…';
   if (sendBtn) sendBtn.disabled = true;
   if (approval) approval.setAttribute('aria-busy', 'true');
-  setPreviewLoading();
+  const finalizingBanner = document.getElementById('finalizingBanner');
+  if (finalizingBanner) finalizingBanner.hidden = false;
   addSpinner('Generating your approved document…');
   const transcript = documentChatHistory.map(item =>
     (item.role === 'user' ? 'USER' : 'ASSISTANT') + ': ' + item.content
@@ -3920,6 +3935,7 @@ async function approveAndGenerate() {
         else if (state.tool === 'org_letter') { state.orgLetter = json.data.full_letter || json.data.letter_text || ''; state.orgLetterSubject = json.data.subject || ''; renderOrgLetter(state.orgLetter, state.orgLetterSubject); }
       }
       clearLiveDraftStage();
+      if (finalizingBanner) finalizingBanner.hidden = true;
       showQualityNotes(json.data);
       addMsg(json.preview_only ? 'Your watermarked review document is ready. Add wallet credits to unlock a clean document, copying and PDF export.' : (json.reply || 'Your final document is ready in the workspace.'), 'ai');
       showGeneratedDocumentOnMobile();
@@ -3930,18 +3946,14 @@ async function approveAndGenerate() {
     } else {
       addMsg(json.error || 'Something went wrong. Please try again.', 'ai');
       if (json.requires_topup || res.status === 402) toggleWalletPalette();
-      if (liveDraftData) {
-        if (state.tool === 'resume') renderResume(state.resume);
-        else if (state.tool === 'portfolio') renderPortfolio(state.portfolio);
-      }
+      if (finalizingBanner) finalizingBanner.hidden = true;
+      if (liveDraftData) renderLiveDocumentDraft(liveDraftData);
     }
   } catch (error) {
     removeSpinner();
     addMsg('The final document could not be completed just now. Your working draft is still here. Please try again.', 'ai');
-    if (liveDraftData) {
-      if (state.tool === 'resume') renderResume(state.resume, true);
-      else if (state.tool === 'portfolio') renderPortfolio(state.portfolio, true);
-    }
+    if (finalizingBanner) finalizingBanner.hidden = true;
+    if (liveDraftData) renderLiveDocumentDraft(liveDraftData);
   } finally {
     approveBtn.disabled = false;
     approveBtn.textContent = originalLabel;
