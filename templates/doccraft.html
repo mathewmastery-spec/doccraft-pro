@@ -1064,6 +1064,41 @@ body{
 .guided-form-secondary{border:1px solid var(--border);background:var(--surface);color:var(--text2)}
 @media(max-width:600px){.guided-choice-list{grid-template-columns:1fr}.guided-form-navigation button{flex:1}}
 
+
+/* More menu: one calm home for saved work and account controls */
+.workspace-nav-menu{width:min(520px,calc(100vw - 28px));padding:16px;gap:13px}
+.workspace-nav-workspaces{grid-column:1/-1;min-width:0;padding:14px;border:1px solid rgba(99,102,241,.2);border-radius:13px;background:linear-gradient(135deg,rgba(99,102,241,.075),rgba(16,185,129,.035))}
+.workspace-nav-workspace-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.workspace-nav-workspace-heading h3{margin:0 0 4px;padding:0;color:var(--accent);font-size:11px;letter-spacing:1.1px}
+.workspace-nav-workspace-heading p{margin:0;color:var(--text3);font-size:11px;line-height:1.4}
+.workspace-save-indicator{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:10px;color:var(--text2)}
+.workspace-save-indicator i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.12)}
+.workspace-nav-workspaces .workspace-tabs{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap;max-height:132px;overflow-y:auto;padding:2px 1px 7px}
+.workspace-nav-workspaces .workspace-tab{display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;min-width:0;min-height:36px;margin:0;padding:7px 11px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text2);font:600 11px 'Inter',sans-serif;white-space:normal;overflow-wrap:anywhere}
+.workspace-nav-workspaces .workspace-tab.active{border-color:var(--accent);background:rgba(99,102,241,.13);color:var(--text)}
+.workspace-nav-workspaces .workspace-tab-add{border-style:dashed;color:var(--green);font-weight:750}
+.workspace-nav-workspaces .workspace-tab:focus-visible,.workspace-nav-workspaces button:focus-visible,.workspace-storage-details summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.workspace-management-actions{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 10px}
+.workspace-nav-menu .workspace-management-actions button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:34px;margin:0;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text2);font-size:10px;font-weight:650}
+.workspace-nav-menu .workspace-management-actions .workspace-danger-action{border-color:rgba(220,70,70,.3);color:#bd4545}
+.workspace-storage-details{border-top:1px solid rgba(120,120,150,.18);padding-top:9px}
+.workspace-storage-details>summary{cursor:pointer;color:var(--text2);font-size:11px;font-weight:700;list-style:none}
+.workspace-storage-details>summary::-webkit-details-marker{display:none}
+.workspace-storage-details>summary:after{content:'＋';float:right;color:var(--accent)}
+.workspace-storage-details[open]>summary:after{content:'−'}
+.workspace-storage-copy{padding-top:7px}
+.workspace-storage-copy p,.workspace-storage-copy small{display:block;margin:6px 0;color:var(--text3);font-size:10px;line-height:1.55}
+@media(max-width:680px){
+ .workspace-nav-menu{position:fixed;top:calc(var(--navbar-height,64px) + 6px);left:10px;right:10px;width:auto;max-height:calc(100dvh - 90px);overflow-y:auto;grid-template-columns:1fr;padding:12px;gap:10px}
+ .workspace-nav-workspaces{grid-column:1}
+ .workspace-nav-workspace-heading{flex-wrap:wrap}
+ .workspace-save-indicator{margin-left:auto}
+ .workspace-nav-workspaces .workspace-tabs{max-height:118px}
+ .workspace-management-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace-nav-menu .workspace-management-actions button{width:100%}
+ .workspace-nav-menu .workspace-management-actions .workspace-danger-action{grid-column:1/-1}
+}
+
 </style>
 
 <!-- DocCraft Pro visual refresh: presentation-only overrides; application markup and logic remain unchanged. -->
@@ -1998,7 +2033,27 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
       <button type="button" class="workspace-choice workspace-choice-explore" data-mode-choice="career" aria-pressed="false" onclick="selectWorkspace('career')"><span class="workspace-choice-mark">✧</span><span>Exploration</span><i class="workspace-live-dot" aria-hidden="true"></i></button>
     </div>
     <button type="button" class="nav-tool workspace-nav-trigger" id="workspaceNavTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="workspaceNavMenu" onclick="toggleWorkspaceMenu()"><span class="workspace-more-label">More</span> <span class="workspace-chevron" aria-hidden="true">⌄</span></button>
-    <div class="workspace-nav-menu workspace-nav-panel" id="workspaceNavMenu" hidden aria-label="Account and assistance">
+    <div class="workspace-nav-menu workspace-nav-panel" id="workspaceNavMenu" hidden aria-label="Account, workspaces and assistance">
+      <section class="workspace-nav-group workspace-nav-workspaces">
+        <div class="workspace-nav-workspace-heading">
+          <div><h3>My Workspaces</h3><p>Return to a saved document or start a fresh one.</p></div>
+          <span class="workspace-save-indicator"><i aria-hidden="true"></i><span id="workspaceSaveStatus" role="status" aria-live="polite">Restoring…</span></span>
+        </div>
+        <div id="workspaceTabs" class="workspace-tabs" aria-label="Your open workspaces"></div>
+        <div class="workspace-management-actions">
+          <button type="button" onclick="renameActiveWorkspaceFromMore()">Rename</button>
+          <button type="button" onclick="closeActiveWorkspaceFromMore()">Close tab</button>
+          <button type="button" class="workspace-danger-action" onclick="clearActiveWorkspaceFromMore()">Clear draft</button>
+        </div>
+        <details class="workspace-storage-details">
+          <summary>Storage, sync &amp; privacy</summary>
+          <div class="workspace-storage-copy">
+            <p id="workspacePrivacyStatus">Your draft is saved in this browser on this device. Sign in to enable account sync across devices.</p>
+            <p>DocCraft autosaves document form entries, selected design and your document assistant conversation. Passwords, payment details and uploaded file contents are not included in workspace autosave.</p>
+            <small>Closing a tab keeps its saved draft. Clearing removes this workspace's saved draft from this browser and, when signed in, your DocCraft account. Account sync requires you to be signed in.</small>
+          </div>
+        </details>
+      </section>
       <section class="workspace-nav-group">
         <h3>Accounts</h3>
         <button type="button" onclick="closeWorkspaceMenu();openWalletPalette()"><span class="workspace-nav-icon">◉</span><span><b>Profile &amp; Wallet</b><small>Account email, balance and credits</small></span></button>
@@ -2207,23 +2262,7 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
     <div class="left-panel">
       <div class="panel-top">
         <div class="career-session-banner" id="careerSessionBanner" hidden><span><b>Mode B · Career Launch</b><small id="careerSessionHint">Opportunity context is attached to this session.</small></span><button type="button" onclick="returnToCareerLaunch()">← Back to Career Launch</button></div>
-        <div class="workspace-recovery-strip">
-          <div class="workspace-save-group"><span class="workspace-save-dot" aria-hidden="true"></span><span id="workspaceSaveStatus" role="status" aria-live="polite">Restoring your workspace…</span></div>
-          <div id="workspaceTabs" class="workspace-tabs" aria-label="Open workspaces"></div>
-          <details class="workspace-controls"><summary aria-label="Workspace privacy and controls">Privacy &amp; controls</summary>
-            <div class="workspace-controls-panel">
-              <strong>Where your work is saved</strong>
-              <p id="workspacePrivacyStatus">Your draft is saved in this browser on this device. Sign in to enable account sync across devices.</p>
-              <p>DocCraft saves document form entries, selected design, and your document assistant conversation. Passwords, payment details and uploaded file contents are not included in workspace autosave.</p>
-              <div class="workspace-control-actions">
-                <button type="button" onclick="renameActiveWorkspace()">Rename tab</button>
-                <button type="button" onclick="closeActiveWorkspace()">Close tab (keep saved)</button>
-                <button type="button" class="workspace-clear-btn" onclick="clearActiveWorkspace()">Clear this workspace</button>
-              </div>
-              <small>Closing a tab keeps its saved draft. Clearing removes this workspace's saved draft from this browser and, when signed in, your DocCraft account.</small>
-            </div>
-          </details>
-        </div>
+
         <div class="panel-top-row">
           <div class="panel-title" id="panelTitle">Resume Builder</div>
           <button class="back-btn" onclick="returnToWorkspaceHome()">← Home</button>
@@ -3491,6 +3530,9 @@ function createWorkspaceTab() {
   openTool('resume');
   const snapshot = workspaceSnapshot(); snapshot.workspaceKey = key; writeWorkspaceLocal(snapshot); syncWorkspaceCloud(snapshot);
 }
+function renameActiveWorkspaceFromMore() { closeWorkspaceMenu(); renameActiveWorkspace(); }
+function closeActiveWorkspaceFromMore() { closeWorkspaceMenu(); closeActiveWorkspace(); }
+function clearActiveWorkspaceFromMore() { closeWorkspaceMenu(); clearActiveWorkspace(); }
 function renameActiveWorkspace() {
   const tab = workspaceTabs.find(item => item.key === activeWorkspaceKey);
   if (!tab) return;
