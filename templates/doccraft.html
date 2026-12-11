@@ -5351,13 +5351,13 @@ async function logoutDocCraft(){
  function visibleInForm(el){return !!(el&&el.getClientRects().length&&!el.closest('[hidden]'));}
  function buildSteps(){
   const ordered=Array.from(root.querySelectorAll('.section-sep, .form-group'));
-  let section='';
+  let section='',sectionNode=null;
   const next=[];
   ordered.forEach(node=>{
-   if(node.classList.contains('section-sep')){section=(node.textContent||'').replace(/\s+/g,' ').trim();return;}
+   if(node.classList.contains('section-sep')){section=(node.textContent||'').replace(/\s+/g,' ').trim();sectionNode=node;return;}
    const control=node.querySelector(controlsSelector);
    if(!control||!visibleInForm(node))return;
-   next.push({group:node,section,control,title:labelFor(node),help:helpFor(node,control)});
+   next.push({group:node,section,sectionNode,control,title:labelFor(node),help:helpFor(node,control)});
   });
   steps=next;
   current=Math.min(current,Math.max(0,steps.length-1));
@@ -5401,11 +5401,7 @@ async function logoutDocCraft(){
   const step=steps[current];
   step.group.classList.remove('dc-mobile-step-hidden');
   step.group.classList.add('dc-mobile-step-active');
-  if(step.section){
-   const headings=Array.from(root.querySelectorAll('.section-sep'));
-   const heading=headings.find(el=>(el.textContent||'').replace(/\s+/g,' ').trim()===step.section&&el.compareDocumentPosition(step.group)&Node.DOCUMENT_POSITION_FOLLOWING);
-   if(heading){heading.classList.remove('dc-mobile-section-hidden');heading.classList.add('dc-mobile-section-active');}
-  }
+  if(step.sectionNode){step.sectionNode.classList.remove('dc-mobile-section-hidden');step.sectionNode.classList.add('dc-mobile-section-active');}
   const guideCount=$('dcMobileGuideCount'),guideTitle=$('dcMobileGuideTitle'),guideHelp=$('dcMobileGuideHelp'),progress=$('dcMobileGuideProgress');
   if(guideCount)guideCount.textContent=(current+1)+' of '+steps.length;
   if(guideTitle)guideTitle.textContent=step.title;
