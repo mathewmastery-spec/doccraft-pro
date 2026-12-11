@@ -137,8 +137,8 @@
     <div class="dc-intro-inner">
       <div class="dc-intro-copy">
         <div class="dc-intro-eyebrow" id="dcIntroKicker">A new chapter begins</div>
-        <h1 class="dc-intro-title" id="dcIntroTitle">Your potential deserves <span>to be seen.</span></h1>
-        <p class="dc-intro-description" id="dcIntroDescription">Your experience is more than a list of tasks. Discover the strengths, skills and ambition that make your story worth presenting.</p>
+        <h1 class="dc-intro-title" id="dcIntroTitle">Your next step starts <span>with a clear story.</span></h1>
+        <p class="dc-intro-description" id="dcIntroDescription">Bring your skills, experience and ideas together. DocCraft helps you turn what you know into a clear, professional document.</p>
         <div class="dc-intro-bottom"><div class="dc-intro-progress" aria-hidden="true"><i class="active"></i><i></i><i></i></div><span class="dc-intro-step" id="dcIntroStep">01 / 03</span></div>
       </div>
       <div class="dc-intro-visual" aria-hidden="true">
@@ -284,7 +284,7 @@
   }
   try{if(localStorage.getItem('dcIntroSeen')==='1'){splash.remove();return;}}catch(_){}
   skip.addEventListener('click',finish);
-  timer=window.setInterval(()=>{if(scene<2)showScene(scene+1);else finish();},reduced?1200:2400);
+  timer=window.setInterval(()=>{if(scene<2)showScene(scene+1);else finish();},reduced?1000:1800);
 })();
 </script>
 
