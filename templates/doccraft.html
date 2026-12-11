@@ -1049,6 +1049,21 @@ body{
 .workspace-tab:focus-visible,.workspace-controls summary:focus-visible,.workspace-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:680px){.workspace-recovery-strip{align-items:stretch;gap:8px}.workspace-save-group{flex:1 0 100%}.workspace-tabs{order:2;flex:1 1 100%;gap:6px}.workspace-tab{flex:0 0 auto;max-width:100%}.workspace-controls{order:3;flex:1 0 100%}.workspace-controls>summary{display:inline-block}.workspace-controls-panel{left:0;right:auto;width:min(350px,calc(100vw - 40px))}}
 
+
+.guided-form-wizard{display:block!important;padding:12px 0}
+.guided-form-progress{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:12px}
+.guided-form-page{display:grid;gap:10px;min-height:130px}
+.guided-form-page[hidden]{display:none!important}
+.guided-field-caption{font-size:13px;font-weight:700;color:var(--text)}
+.guided-choice-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.guided-choice{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:12px;color:var(--text);cursor:pointer;min-height:42px}
+.guided-choice input{accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+.guided-form-navigation{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.guided-form-navigation button{min-height:40px;padding:9px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:12px}
+.guided-form-navigation button[hidden]{display:none!important}
+.guided-form-secondary{border:1px solid var(--border);background:var(--surface);color:var(--text2)}
+@media(max-width:600px){.guided-choice-list{grid-template-columns:1fr}.guided-form-navigation button{flex:1}}
+
 </style>
 
 <!-- DocCraft Pro visual refresh: presentation-only overrides; application markup and logic remain unchanged. -->
@@ -3601,44 +3616,112 @@ function renderGuidedReply(options, ready) {
   top.append(label, count);
   card.appendChild(top);
   if (Array.isArray(fields) && fields.length) {
+    const validFields = fields.filter(field => field && typeof field.label === 'string').slice(0, 8);
     const form = document.createElement('form');
-    form.className = 'guided-reply-fields';
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const answers = {};
-      form.querySelectorAll('[data-guided-field]').forEach(control => {
-        answers[control.dataset.guidedField] = control.type === 'checkbox' ? control.checked : control.value;
-      });
-      const summary = Object.entries(answers).filter(([, value]) => value !== '' && value !== false).map(([key, value]) => key + ': ' + value).join('\n');
-      if (summary) sendMessage('Here are my answers. Please add them to the brief and continue without repeating answered questions:\n' + summary);
-    });
-    fields.slice(0, 8).forEach(field => {
-      if (!field || typeof field.label !== 'string') return;
-      const wrap = document.createElement('label');
-      wrap.className = 'guided-field';
+    form.className = 'guided-reply-fields guided-form-wizard';
+    const pages = [];
+    const progress = document.createElement('div');
+    progress.className = 'guided-form-progress';
+    progress.setAttribute('aria-live', 'polite');
+    form.appendChild(progress);
+    validFields.forEach((field, fieldIndex) => {
+      const page = document.createElement('section');
+      page.className = 'guided-form-page';
+      page.hidden = fieldIndex !== 0;
       const caption = document.createElement('span');
+      caption.className = 'guided-field-caption';
       caption.textContent = field.label + (field.required ? ' · required' : ' · optional');
-      wrap.appendChild(caption);
+      page.appendChild(caption);
+      const fieldName = String(field.id || ('answer_' + fieldIndex));
+      const optionsList = Array.isArray(field.options) ? field.options.filter(value => typeof value === 'string' && value.trim()).slice(0, 8) : [];
       let control;
-      if (field.type === 'textarea') { control = document.createElement('textarea'); control.rows = 3; }
-      else if (field.type === 'select' || field.type === 'radio' || field.type === 'checkbox') {
+      if (field.type === 'radio' || field.type === 'checkbox') {
+        const choices = document.createElement('div');
+        choices.className = 'guided-choice-list';
+        optionsList.forEach((option, optionIndex) => {
+          const choiceLabel = document.createElement('label');
+          choiceLabel.className = 'guided-choice';
+          const input = document.createElement('input');
+          input.type = field.type;
+          input.name = field.type === 'checkbox' ? fieldName + '[]' : fieldName;
+          input.value = option;
+          input.dataset.guidedField = fieldName;
+          input.dataset.guidedType = field.type;
+          if (field.type === 'radio' && field.required && optionIndex === 0) input.required = true;
+          const textNode = document.createElement('span'); textNode.textContent = option;
+          choiceLabel.append(input, textNode); choices.appendChild(choiceLabel);
+        });
+        page.appendChild(choices);
+      } else if (field.type === 'select') {
         control = document.createElement('select');
         const blank = document.createElement('option'); blank.value = ''; blank.textContent = 'Choose an option'; control.appendChild(blank);
-        (Array.isArray(field.options) ? field.options : []).forEach(option => {
-          const item = document.createElement('option'); item.value = option; item.textContent = option; control.appendChild(item);
-        });
+        optionsList.forEach(option => { const item = document.createElement('option'); item.value = option; item.textContent = option; control.appendChild(item); });
+      } else if (field.type === 'textarea') {
+        control = document.createElement('textarea'); control.rows = 3;
       } else control = document.createElement('input');
-      control.dataset.guidedField = String(field.id || 'answer');
-      control.name = control.dataset.guidedField;
-      control.placeholder = String(field.placeholder || '');
-      if (field.required) control.required = true;
-      wrap.appendChild(control);
-      form.appendChild(wrap);
+      if (control) {
+        control.dataset.guidedField = fieldName;
+        control.name = fieldName;
+        control.placeholder = String(field.placeholder || '');
+        if (field.required) control.required = true;
+        page.appendChild(control);
+      }
+      pages.push({page, field, fieldName});
+      form.appendChild(page);
     });
+    const nav = document.createElement('div');
+    nav.className = 'guided-form-navigation';
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'guided-form-secondary'; back.textContent = '← Back';
+    const skip = document.createElement('button');
+    skip.type = 'button'; skip.className = 'guided-form-secondary'; skip.textContent = 'Skip optional';
+    const next = document.createElement('button');
+    next.type = 'button'; next.className = 'guided-reply-option'; next.textContent = 'Next →';
     const submit = document.createElement('button');
     submit.type = 'submit'; submit.className = 'guided-reply-option'; submit.textContent = 'Use these answers';
-    form.appendChild(submit);
+    let pageIndex = 0;
+    function showPage(index) {
+      pageIndex = Math.max(0, Math.min(index, pages.length - 1));
+      pages.forEach((item, i) => { item.page.hidden = i !== pageIndex; });
+      progress.textContent = 'Step ' + (pageIndex + 1) + ' of ' + pages.length;
+      back.hidden = pageIndex === 0;
+      skip.hidden = pages[pageIndex].field.required === true;
+      next.hidden = pageIndex === pages.length - 1;
+      submit.hidden = pageIndex !== pages.length - 1;
+    }
+    function currentValid() {
+      const controls = pages[pageIndex].page.querySelectorAll('input,textarea,select');
+      for (const control of controls) if (!control.checkValidity()) { control.reportValidity(); return false; }
+      if (pages[pageIndex].field.required && pages[pageIndex].field.type === 'checkbox' &&
+          !pages[pageIndex].page.querySelector('input[type="checkbox"]:checked')) {
+        showToast('Please select at least one option, or use Skip optional.'); return false;
+      }
+      return true;
+    }
+    back.addEventListener('click', () => showPage(pageIndex - 1));
+    next.addEventListener('click', () => { if (currentValid()) showPage(pageIndex + 1); });
+    skip.addEventListener('click', () => showPage(pageIndex + 1));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!currentValid()) return;
+      const answers = {};
+      pages.forEach(item => {
+        if (item.field.type === 'checkbox') {
+          answers[item.fieldName] = Array.from(item.page.querySelectorAll('input[type="checkbox"]:checked')).map(input => input.value);
+        } else if (item.field.type === 'radio') {
+          answers[item.fieldName] = item.page.querySelector('input[type="radio"]:checked')?.value || '';
+        } else {
+          const control = item.page.querySelector('input,textarea,select');
+          answers[item.fieldName] = control ? control.value : '';
+        }
+      });
+      const summary = Object.entries(answers).filter(([, value]) => Array.isArray(value) ? value.length : value !== '').map(([key, value]) => key + ': ' + (Array.isArray(value) ? value.join(', ') : value)).join('\n');
+      if (summary) sendMessage('Please add these answers to my existing brief and continue. Do not repeat questions I have already answered:\n' + summary);
+    });
+    nav.append(back, skip, next, submit);
+    form.appendChild(nav);
     card.appendChild(form);
+    showPage(0);
   }
   const row = document.createElement('div');
   row.className = 'guided-reply-options';
