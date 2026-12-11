@@ -2879,7 +2879,7 @@ document.addEventListener('click', event => {
   if (wrap && !wrap.contains(event.target)) closeWorkspaceMenu();
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') { const saved = document.getElementById('savedWorkspacesDialog'); if (saved && !saved.hidden) closeSavedWorkspaces(); else closeWorkspaceMenu(); }
+  if (event.key === 'Escape') closeWorkspaceMenu();
 });
 
 function switchProductMode(mode) {
