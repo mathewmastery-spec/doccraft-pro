@@ -2841,8 +2841,16 @@ async function openSavedWorkspace(key, label) {
   persistWorkspaceTabs();
   renderWorkspaceTabs();
   if (key === activeWorkspaceKey) {
-    const local = (() => { try { return JSON.parse(localStorage.getItem(workspaceStorageKey + ':' + key) || 'null'); } catch (_) { return null; } })();
-    if (!local && workspaceCloudEnabled) await switchWorkspaceTab('__reload__');
+    let snapshot = null;
+    try { snapshot = JSON.parse(localStorage.getItem(workspaceStorageKey + ':' + key) || 'null'); } catch (_) {}
+    if (workspaceCloudEnabled) {
+      try {
+        const response = await fetch('/api/workspace?key=' + encodeURIComponent(key), {credentials:'same-origin'});
+        const data = await response.json();
+        if (response.ok && data.workspace && Number(data.workspace.savedAt || 0) > Number(snapshot?.savedAt || 0)) snapshot = data.workspace;
+      } catch (_) {}
+    }
+    if (snapshot) { restoreWorkspaceSnapshot(snapshot); writeWorkspaceLocal(snapshot); }
     return;
   }
   await switchWorkspaceTab(key);
