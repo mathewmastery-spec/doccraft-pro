@@ -3423,6 +3423,7 @@ function createWorkspaceTab() {
   workspaceTabs.push(tab); activeWorkspaceKey = key; persistWorkspaceTabs(); renderWorkspaceTabs();
   Object.assign(state, {tool:'resume',subType:'resume',clType:'job',orgType:'job_application',template:'classic',resume:{},portfolio:{},letter:'',orgLetter:'',workspaceMode:'documents',careerLaunchActive:false,careerLaunchBrief:null});
   documentChatHistory = []; guidedQuestionCount = 0;
+  document.querySelectorAll('#appScreen input, #appScreen textarea, #appScreen select').forEach(el => { if (el.type === 'file' || el.type === 'password' || el.type === 'hidden' || el.closest('#billingPanel')) return; if (el.type === 'checkbox' || el.type === 'radio') el.checked = false; else el.value = ''; });
   const messages = document.getElementById('messages'); if (messages) messages.innerHTML = '';
   openTool('resume');
   const snapshot = workspaceSnapshot(); snapshot.workspaceKey = key; writeWorkspaceLocal(snapshot); syncWorkspaceCloud(snapshot);
