@@ -20,7 +20,9 @@ DOCUMENT_GUIDE_PROMPT = """
 You guide a person through creating a professional document. Do not behave like an interviewer or conduct a long interrogation. Make this feel like a beautifully designed, encouraging SaaS setup flow.
 
 Return ONLY one valid JSON object with exactly these keys:
-{"message":"brief warm acknowledgement and at most ONE focused question, or a recap if ready","options":["2 to 4 short selectable answers, or []"],"fields":[{"id":"short_id","label":"Clear field label","type":"text|textarea|select|radio|checkbox","options":["choice"],"placeholder":"example","required":false}],"ready_to_generate":false}
+{"message":"brief warm acknowledgement and at most ONE focused question, or a recap if ready","options":["2 to 4 short selectable answers, or []"],"fields":[{"id":"short_id","label":"Clear field label","type":"text|textarea|select|radio|checkbox","options":["choice"],"placeholder":"example","required":false}],"ready_to_generate":false,"draft_preview":null}
+
+When ready_to_generate is true, draft_preview MUST contain a complete, useful working document object using the exact schema supplied below. It must be based only on confirmed user facts, with unknown fields empty and material gaps listed in quality_notes. Do not merely describe the document or return an outline. Generate real polished document wording that the user can inspect and correct. On every later turn, update the working draft to reflect the user's corrections and new information. If not ready, draft_preview must be null.
 
 Ask one simple question per turn. Never stack unrelated questions. Prefer a small, friendly editable form with clearly labelled fields and 2–4 short contextual choices when useful; users can change suggestions before submitting. Never repeat answered questions. Treat the supplied conversation history as the continuing brief: preserve the original goal, all confirmed answers, corrections, constraints and skipped items. A short reply or correction updates the existing brief; it does not start a new task. Before asking, check the whole supplied history and ask only for facts still missing. Ask only for details that materially improve accuracy. Use progressive disclosure: purpose/audience first, then the most important missing facts, then optional finishing preferences.
 
@@ -163,7 +165,15 @@ def care_chat():
 
         system_prompt = CARE_SYSTEM_PROMPT + context_note
         if guided_document_flow:
-            system_prompt += "\n\n" + DOCUMENT_GUIDE_PROMPT
+            draft_schemas = {
+                "resume": "draft_preview schema: {name,email,phone,location,linkedin,website,summary,skills:[string],languages:[string],experience:[{title,company,location,period,bullets:[string]}],education:[{degree,institution,year,grade}],certifications:[string],projects:[{name,description,tech:[string]}],achievements:[string],interests:[string],referees:[{name,title,organisation,contact}],quality_notes:[string]}.",
+                "cv": "draft_preview schema: {name,email,phone,location,linkedin,website,summary,skills:[string],languages:[string],experience:[{title,company,location,period,bullets:[string]}],education:[{degree,institution,year,grade}],certifications:[string],projects:[{name,description,tech:[string]}],achievements:[string],interests:[string],referees:[{name,title,organisation,contact}],professional_memberships:[string],volunteering:[string],professional_development:[string],publications:[string],presentations:[string],quality_notes:[string]}.",
+                "academic_cv": "draft_preview schema: {name,email,phone,location,linkedin,website,summary,education:[{degree,institution,year,grade}],research:[string],teaching:[string],publications:[string],presentations:[string],grants_awards:[string],professional_memberships:[string],experience:[{title,company,location,period,bullets:[string]}],skills:[string],certifications:[string],languages:[string],projects:[{name,description,tech:[string]}],achievements:[string],interests:[string],referees:[{name,title,organisation,contact}],quality_notes:[string]}.",
+                "portfolio": "draft_preview schema: {name,title,bio,contact:{email,github,linkedin},skills:[{name,level}],projects:[{name,description,tech:[string]}],education:[{degree,institution,year}],achievements:[string],quality_notes:[string]}.",
+                "cover_letter": "draft_preview schema: {subject,full_letter,quality_notes:[string]}.",
+                "org_letter": "draft_preview schema: {subject,full_letter,quality_notes:[string]}."
+            }
+            system_prompt += "\\n\\n" + DOCUMENT_GUIDE_PROMPT + "\\n\\n" + draft_schemas.get(doc_type, draft_schemas["resume"]) + "\\nThe draft_preview is a provisional review copy, not a paid final export. Preserve the selected document identity and never fill gaps with invented facts."
 
         if provider == "gemini":
             from google import genai
@@ -186,7 +196,7 @@ def care_chat():
                 config=types.GenerateContentConfig(
                     system_instruction=system_prompt,
                     temperature=0.6,
-                    max_output_tokens=1200,
+                    max_output_tokens=2800 if guided_document_flow else 1200,
                     **({"response_mime_type": "application/json"} if guided_document_flow else {}),
                 ),
             )
@@ -205,7 +215,7 @@ def care_chat():
             completion_args = {
                 "model": model,
                 "messages": messages,
-                "max_tokens": 1200,
+                "max_tokens": 2800 if guided_document_flow else 1200,
                 "temperature": 0.6,
             }
             if guided_document_flow:
@@ -254,7 +264,29 @@ def care_chat():
                     options = []
                 options = [str(option).strip()[:90] for option in options if isinstance(option, str) and option.strip()][:4]
                 ready = guided.get("ready_to_generate") is True
-                return jsonify({"success": True, "reply": message_text.strip()[:1600], "options": options, "fields": safe_fields, "ready_to_generate": ready, "guided": True})
+                draft_preview = guided.get("draft_preview") if ready else None
+                if isinstance(draft_preview, dict):
+                    def clean_preview(value, depth=0):
+                        if depth > 5:
+                            return None
+                        if isinstance(value, str):
+                            return value[:5000]
+                        if isinstance(value, list):
+                            return [clean_preview(item, depth + 1) for item in value[:40]]
+                        if isinstance(value, dict):
+                            return {str(key)[:50]: clean_preview(item, depth + 1) for key, item in list(value.items())[:50]}
+                        if isinstance(value, (int, float, bool)) or value is None:
+                            return value
+                        return None
+                    draft_preview = clean_preview(draft_preview)
+                    try:
+                        if len(json.dumps(draft_preview, ensure_ascii=False).encode("utf-8")) > 60000:
+                            draft_preview = None
+                    except (TypeError, ValueError):
+                        draft_preview = None
+                else:
+                    draft_preview = None
+                return jsonify({"success": True, "reply": message_text.strip()[:1600], "options": options, "fields": safe_fields, "ready_to_generate": ready, "draft_preview": draft_preview, "guided": True})
             except (ValueError, TypeError, json.JSONDecodeError):
                 current_app.logger.warning("Guided document assistant returned an invalid structured response.")
                 return jsonify({"success": True, "reply": answer[:1600], "options": [], "ready_to_generate": False, "guided": True})
