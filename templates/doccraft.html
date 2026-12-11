@@ -3491,9 +3491,11 @@ async function closeActiveWorkspace() {
   const next = workspaceTabs[index > 0 ? index - 1 : 1];
   const snapshot = workspaceSnapshot(); snapshot.workspaceKey = activeWorkspaceKey; writeWorkspaceLocal(snapshot);
   await syncWorkspaceCloud(snapshot);
-  workspaceTabs = workspaceTabs.filter(item => item.key !== activeWorkspaceKey);
-  activeWorkspaceKey = next.key; persistWorkspaceTabs(); renderWorkspaceTabs();
-  await switchWorkspaceTab(activeWorkspaceKey + '_force');
+  const closedKey = activeWorkspaceKey;
+  workspaceTabs = workspaceTabs.filter(item => item.key !== closedKey);
+  persistWorkspaceTabs(); renderWorkspaceTabs();
+  activeWorkspaceKey = closedKey;
+  await switchWorkspaceTab(next.key);
 }
 async function clearActiveWorkspace() {
   if (!window.confirm('Clear this workspace? Its saved draft and assistant conversation will be deleted from this browser and your account. This cannot be undone.')) return;
