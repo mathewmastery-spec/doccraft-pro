@@ -5390,6 +5390,8 @@ async function logoutDocCraft(){
  }
  function renderStep(){
   if(!mobileQuery.matches){clearMobileClasses();return;}
+  root.querySelectorAll('.form-group.dc-mobile-step-hidden,.form-group.dc-mobile-step-active').forEach(el=>el.classList.remove('dc-mobile-step-hidden','dc-mobile-step-active'));
+  root.querySelectorAll('.section-sep.dc-mobile-section-hidden,.section-sep.dc-mobile-section-active').forEach(el=>el.classList.remove('dc-mobile-section-hidden','dc-mobile-section-active'));
   buildSteps();
   if(!steps.length){clearMobileClasses();return;}
   ensureGuide();
