@@ -199,3 +199,38 @@ def test_document_builder_accepts_ready_to_generate_signal(client, app, monkeypa
     )
     assert response.status_code == 200
     assert response.get_json()["ready_to_generate"] is True
+
+
+def test_guided_document_builder_returns_validated_editable_fields(client, app, monkeypatch):
+    from types import SimpleNamespace
+    import json
+    import care_routes
+
+    class FakeCompletions:
+        @staticmethod
+        def create(**kwargs):
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps({
+                "message": "A few details will help shape your document.",
+                "options": ["Full-time role", "Internship"],
+                "fields": [
+                    {"id": "target", "label": "Target role", "type": "text", "placeholder": "e.g. Network Technician"},
+                    {"id": "sector", "label": "Sector", "type": "select", "options": ["Telecommunications", "IT"]},
+                    {"id": "unsafe", "label": "Unsafe field", "type": "password"},
+                ],
+                "ready_to_generate": False,
+            })))])
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=FakeCompletions())
+    monkeypatch.setattr(care_routes, "OpenAI", FakeOpenAI)
+    app.config.update({"AI_PROVIDER": "openai", "OPENAI_API_KEY": "test-key"})
+    response = client.post("/api/care/chat", json={
+        "message": "I want a professional CV.",
+        "history": [{"role": "user", "content": "My goal is a CV for a telecom role."}],
+        "context": {"workflow": "document_builder", "document_type": "cv"},
+    })
+    assert response.status_code == 200
+    body = response.get_json()
+    assert len(body["fields"]) == 2
+    assert body["fields"][0]["placeholder"] == "e.g. Network Technician"
+    assert all(field["type"] != "password" for field in body["fields"])

@@ -1016,6 +1016,15 @@ body{
   #pane-chat .chat-input-area .send-btn{grid-column:2;grid-row:2;width:auto!important;min-width:86px!important;min-height:42px!important}
 }
 
+
+.workspace-recovery-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;margin:0 0 10px;border:1px solid rgba(99,102,241,.22);border-radius:10px;background:rgba(99,102,241,.07);color:var(--text2);font-size:11px}
+.workspace-recovery-strip span:first-child{font-weight:700;color:var(--green)}
+.guided-reply-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:12px 0}
+.guided-field{display:flex;flex-direction:column;gap:6px;color:var(--text2);font-size:12px;font-weight:600}
+.guided-field input,.guided-field textarea,.guided-field select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:13px}
+.guided-field input:focus,.guided-field textarea:focus,.guided-field select:focus{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:600px){.workspace-recovery-strip{font-size:10px}.guided-reply-fields{grid-template-columns:1fr}}
+
 </style>
 
 <!-- DocCraft Pro visual refresh: presentation-only overrides; application markup and logic remain unchanged. -->
@@ -2159,6 +2168,7 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
     <div class="left-panel">
       <div class="panel-top">
         <div class="career-session-banner" id="careerSessionBanner" hidden><span><b>Mode B · Career Launch</b><small id="careerSessionHint">Opportunity context is attached to this session.</small></span><button type="button" onclick="returnToCareerLaunch()">← Back to Career Launch</button></div>
+        <div class="workspace-recovery-strip"><span id="workspaceSaveStatus" role="status">Restoring your workspace…</span><span>Autosave is on</span></div>
         <div class="panel-top-row">
           <div class="panel-title" id="panelTitle">Resume Builder</div>
           <button class="back-btn" onclick="returnToWorkspaceHome()">← Home</button>
@@ -3330,6 +3340,7 @@ let workspaceSaveTimer = null;
 let workspaceCloudEnabled = false;
 let workspaceStorageKey = 'doccraft.workspace.v1:guest';
 let workspaceSaveInFlight = false;
+let workspacePendingSnapshot = null;
 function workspaceHash(value) {
   let hash = 2166136261;
   for (let i = 0; i < value.length; i++) { hash ^= value.charCodeAt(i); hash = Math.imul(hash, 16777619); }
@@ -3349,7 +3360,8 @@ function writeWorkspaceLocal(snapshot) {
   try { localStorage.setItem(workspaceStorageKey, JSON.stringify(snapshot)); } catch (error) { console.warn('Local workspace save unavailable', error); }
 }
 async function syncWorkspaceCloud(snapshot) {
-  if (!workspaceCloudEnabled || workspaceSaveInFlight) return;
+  if (!workspaceCloudEnabled) return;
+  if (workspaceSaveInFlight) { workspacePendingSnapshot = snapshot; return; }
   workspaceSaveInFlight = true;
   try {
     const response = await fetch('/api/workspace', { method: 'PUT', credentials: 'same-origin',
@@ -3368,7 +3380,10 @@ async function syncWorkspaceCloud(snapshot) {
   } catch (_) {
     const status = document.getElementById('workspaceSaveStatus');
     if (status) status.textContent = 'Saved on this device · cloud sync will retry';
-  } finally { workspaceSaveInFlight = false; }
+  } finally {
+    workspaceSaveInFlight = false;
+    if (workspacePendingSnapshot) { const pending = workspacePendingSnapshot; workspacePendingSnapshot = null; syncWorkspaceCloud(pending); }
+  }
 }
 function scheduleWorkspaceSave() {
   if (!workspaceReady) return;
@@ -3438,7 +3453,8 @@ function currentChatDocumentType() {
 }
 
 let guidedQuestionCount = 0;
-function renderGuidedReply(options, ready, fields) {
+function renderGuidedReply(options, ready) {
+  const fields = arguments[2];
   const messages = document.getElementById('messages');
   if (!messages) return;
   guidedQuestionCount += 1;
