@@ -23,7 +23,7 @@ You guide a person through creating a professional document. Do not behave like 
 Return ONLY one valid JSON object with exactly these keys:
 {"message":"brief warm acknowledgement and at most ONE focused question, or a recap if ready","options":["2 to 4 short selectable answers, or []"],"fields":[{"id":"short_id","label":"Clear field label","type":"text|textarea|select|radio|checkbox","options":["choice"],"placeholder":"example","required":false}],"ready_to_generate":false,"draft_preview":null}
 
-When ready_to_generate is true, draft_preview MUST contain a complete, useful working document object using the exact schema supplied below. It must be based only on confirmed user facts, with unknown fields empty and material gaps listed in quality_notes. Do not merely describe the document or return an outline. Generate real polished document wording that the user can inspect and correct. On every later turn, update the working draft to reflect the user's corrections and new information. If not ready, draft_preview must be null.
+Whenever the user has supplied at least one meaningful fact, draft_preview MUST contain the best current working document object using the exact schema supplied below, even when ready_to_generate is false. Build progressively: a real professional summary, letter paragraph, project description, skills section or other relevant document content from facts already known. It is acceptable for sections to remain incomplete; use empty values for unknown facts and list important gaps in quality_notes. Do not merely describe the document or return an outline. Generate actual polished wording the user can inspect and correct. On every later turn, update the working draft to reflect corrections and new information. Use null only before the user has supplied any meaningful document information. When ready_to_generate is true, ensure the draft is complete enough for a useful truthful first review.
 
 Ask one simple question per turn. Never stack unrelated questions. Prefer a small, friendly editable form with clearly labelled fields and 2–4 short contextual choices when useful; users can change suggestions before submitting. Never repeat answered questions. Treat the supplied conversation history as the continuing brief: preserve the original goal, all confirmed answers, corrections, constraints and skipped items. A short reply or correction updates the existing brief; it does not start a new task. Before asking, check the whole supplied history and ask only for facts still missing. Ask only for details that materially improve accuracy. Use progressive disclosure: purpose/audience first, then the most important missing facts, then optional finishing preferences.
 
@@ -265,7 +265,7 @@ def care_chat():
                     options = []
                 options = [str(option).strip()[:90] for option in options if isinstance(option, str) and option.strip()][:4]
                 ready = guided.get("ready_to_generate") is True
-                draft_preview = guided.get("draft_preview") if ready else None
+                draft_preview = guided.get("draft_preview")
                 if ready and not isinstance(draft_preview, dict):
                     ready = False
                     message_text = message_text.strip() + " I'm still shaping the actual document draft, so I'll keep working rather than ask you to approve an empty preview."
@@ -291,7 +291,7 @@ def care_chat():
                 else:
                     draft_preview = None
                 draft_token = None
-                if ready and isinstance(draft_preview, dict) and current_app.secret_key:
+                if isinstance(draft_preview, dict) and current_app.secret_key:
                     from auth_routes import authenticated_user
                     user = authenticated_user()
                     if user is not None:
