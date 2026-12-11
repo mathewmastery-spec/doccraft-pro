@@ -109,3 +109,15 @@ def test_saved_workspaces_can_be_renamed_and_deleted_from_more():
     assert "method:'DELETE'" in html
     assert "workspaceTabs=workspaceTabs.filter(tab=>tab.key!==key)" in html
     assert "if (!menu.hidden) openSavedWorkspaces()" in html
+
+def test_forms_use_full_general_layout_on_desktop_and_guided_single_field_flow_on_mobile():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert "@media(max-width:680px)" in html
+    assert "dc-mobile-form-mode" in html
+    assert "dc-mobile-form-guide" in html
+    assert "dc-mobile-form-footer" in html
+    assert "buildSteps()" in html
+    assert "mobileQuery.matches" in html
+    assert "generate.click()" in html
+    assert "dcFocusStudio" not in html
+    assert "dc-focus-launch" not in html
