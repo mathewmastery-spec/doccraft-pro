@@ -5289,125 +5289,158 @@ async function logoutDocCraft(){
 
 
 <style id="doccraftAdaptiveForms">
+/* Desktop keeps the complete, familiar form. Mobile uses one focused field at a time. */
 #formContent .form-group{scroll-margin-top:22px}
 #formContent input,#formContent select,#formContent textarea{scroll-margin-bottom:150px}
-#formContent textarea.dc-auto-grow{resize:none;overflow-y:hidden;min-height:88px;line-height:1.6}
-#formContent .dc-focus-launch{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text2);font:600 11px Inter,sans-serif;cursor:pointer}
-#formContent .dc-focus-launch:hover{border-color:var(--accent);color:var(--text)}
-#dcFocusStudio[hidden]{display:none!important}
-/* Focus Studio follows DocCraft's ivory, forest and plum palette. */
-#dcFocusStudio{--bg:#f7f7f0;--surface:#fffef9;--surface2:#f0f1e7;--border:#dce2d3;--text:#263d2e;--text2:#586b59;--accent:#4b328d;--accent2:#8062b6;}
-#dcFocusStudio .dc-focus-foot{flex:0 0 auto;position:relative;z-index:5;background:var(--surface);padding-bottom:max(10px,env(safe-area-inset-bottom))}
-#dcFocusStudio .dc-focus-body{overflow:hidden;flex:1 1 0;min-height:0}
-#dcFocusStudio .dc-focus-work{overflow:hidden;flex:1 1 0}
-#dcFocusStudio #dcFocusEditor{flex:1 1 0;min-height:0;overflow-y:auto}
-#dcFocusStudio .dc-focus-foot button{background:var(--surface2);color:var(--text);border-color:var(--border)}
-#dcFocusStudio .dc-focus-foot .dc-focus-done{background:linear-gradient(135deg,#4b328d,#8062b6);color:#fff}
-#dcFocusStudio.dc-keyboard-open .dc-focus-hint{display:none}
-#dcFocusStudio.dc-keyboard-open .dc-focus-work{padding-top:6px;padding-bottom:6px}
-#dcFocusStudio.dc-keyboard-open .dc-focus-foot{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
-#dcFocusStudio.dc-keyboard-open .dc-focus-foot button{min-height:34px;padding:6px 10px}
-#dcFocusStudio{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;background:var(--bg);color:var(--text);padding:clamp(12px,3vw,28px);padding-bottom:max(12px,env(safe-area-inset-bottom))}
-#dcFocusStudio .dc-focus-shell{width:min(100%,920px);height:100%;min-height:0;margin:auto;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 24px 80px rgba(15,23,42,.22);overflow:hidden}
-.dc-focus-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border)}
-.dc-focus-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent)}
-.dc-focus-title{font-size:18px;font-weight:750;margin-top:3px}
-.dc-focus-count{font-size:11px;color:var(--text2);white-space:nowrap}
-.dc-focus-progress{height:3px;background:var(--surface2)}.dc-focus-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
-.dc-focus-body{display:flex;flex:1;min-height:0}
-.dc-focus-steps{width:210px;flex:0 0 210px;padding:18px 12px;border-right:1px solid var(--border);overflow:auto}
-.dc-focus-step{display:block;width:100%;padding:10px 11px;margin-bottom:5px;text-align:left;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text2);font:500 11px/1.4 Inter,sans-serif;cursor:pointer}
-.dc-focus-step.is-current{background:var(--surface2);border-color:var(--border);color:var(--text);font-weight:700}.dc-focus-step.is-done{color:var(--accent)}
-.dc-focus-work{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;padding:clamp(16px,3vw,30px)}
-.dc-focus-hint{font-size:12px;line-height:1.6;color:var(--text2);margin:8px 0 14px}
-#dcFocusEditor{display:block;flex:1;min-height:150px;width:100%;resize:none;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);color:var(--text);font:15px/1.75 Inter,sans-serif;outline:none}
-#dcFocusEditor:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
-.dc-focus-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid var(--border)}
-.dc-focus-foot button{min-height:40px;padding:9px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);font:650 12px Inter,sans-serif;cursor:pointer}
-.dc-focus-foot .dc-focus-done{border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
-@media(max-width:680px){ #dcFocusStudio{padding:0}#dcFocusStudio .dc-focus-shell{width:100%;height:100%;border:0;border-radius:0}.dc-focus-head{padding:13px 15px}.dc-focus-title{font-size:16px}.dc-focus-body{flex-direction:column}.dc-focus-steps{display:flex;gap:6px;width:100%;flex:0 0 auto;max-height:76px;padding:9px 12px;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto;overflow-y:hidden}.dc-focus-step{flex:0 0 auto;width:auto;max-width:150px;min-width:92px;margin:0;padding:8px 10px}.dc-focus-work{padding:14px;min-height:0}#dcFocusEditor{font-size:16px;padding:14px}.dc-focus-foot{padding:10px 14px}}
-@media(prefers-reduced-motion:reduce){.dc-focus-progress span{transition:none}}
-/* Writing canvas grows upward from its lower edge; long entries scroll inside the canvas, never under the controls. */
-#dcFocusStudio .dc-focus-work{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:0}
-#dcFocusStudio .dc-focus-hint{flex:0 0 auto}
-#dcFocusStudio #dcFocusEditor{display:block;box-sizing:border-box;flex:0 0 auto;width:100%;height:336px;min-height:112px;max-height:100%;margin-top:auto;resize:none;overflow-y:hidden;overscroll-behavior:contain;scroll-padding-block:14px;line-height:1.65;}
-/* Reclaim vertical space on phones when the keyboard is open so the editor can use the larger writing area. */
-#dcFocusStudio.dc-keyboard-open .dc-focus-head,
-#dcFocusStudio.dc-keyboard-open .dc-focus-progress,
-#dcFocusStudio.dc-keyboard-open .dc-focus-steps{display:none!important}
-#dcFocusStudio.dc-keyboard-open .dc-focus-body{flex:1 1 auto;min-height:0}
-#dcFocusStudio.dc-keyboard-open .dc-focus-work{min-height:0;padding:6px 10px}
-#dcFocusStudio.dc-keyboard-open #dcFocusEditor{max-height:100%;min-height:112px;flex:0 0 auto}
-
+#formContent textarea.dc-auto-grow{resize:vertical;min-height:88px;line-height:1.6}
+.dc-mobile-form-guide{display:none}
+.dc-mobile-form-footer{display:none}
+@media(max-width:680px){
+  #formContent.dc-mobile-form-mode .dc-mobile-form-guide{display:block;position:sticky;top:0;z-index:12;margin:0 -2px 14px;padding:14px 14px 12px;border:1px solid #e3e7f0;border-radius:15px;background:rgba(255,255,255,.97);box-shadow:0 8px 24px rgba(30,41,59,.08);backdrop-filter:blur(12px)}
+  .dc-mobile-guide-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dc-mobile-guide-eyebrow{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#6550a4}
+  .dc-mobile-guide-count{font-size:11px;font-weight:750;color:#475569;white-space:nowrap}
+  .dc-mobile-guide-title{margin:5px 0 3px;font-size:17px;line-height:1.3;font-weight:800;color:#172033}
+  .dc-mobile-guide-help{margin:0;color:#64748b;font-size:12px;line-height:1.5}
+  .dc-mobile-guide-track{height:4px;margin-top:11px;overflow:hidden;border-radius:9px;background:#e9eaf2}
+  .dc-mobile-guide-track span{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#5b4bb7,#8a69d4);transition:width .2s ease}
+  #formContent.dc-mobile-form-mode .dc-mobile-step-hidden{display:none!important}
+  #formContent.dc-mobile-form-mode .dc-mobile-step-active{display:block!important}
+  #formContent.dc-mobile-form-mode .section-sep.dc-mobile-section-hidden{display:none!important}
+  #formContent.dc-mobile-form-mode .section-sep.dc-mobile-section-active{display:block!important;margin:4px 0 12px;padding:0;border:0;background:transparent;color:#6550a4;font-size:10px;font-weight:850;letter-spacing:1px;text-transform:uppercase}
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active{margin:0 0 16px;padding:16px;border:1px solid #e3e7f0;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(30,41,59,.055)}
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active>label{display:block;margin-bottom:9px;color:#202b40;font-size:14px;font-weight:750;line-height:1.45}
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active .form-hint{display:block;margin-top:4px;color:#64748b;font-size:11px;line-height:1.5;font-weight:450}
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active input,
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active textarea,
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active select{box-sizing:border-box;width:100%;min-height:48px;padding:12px 13px;border:1px solid #d8deea;border-radius:11px;background:#fbfcff;color:#172033;font:16px/1.5 Inter,system-ui,sans-serif}
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active textarea{min-height:150px;resize:vertical}
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active input:focus,
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active textarea:focus,
+  #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active select:focus{outline:0;border-color:#7663c7;box-shadow:0 0 0 3px rgba(118,99,199,.14)}
+  #formContent.dc-mobile-form-mode .dc-mobile-form-footer{position:sticky;bottom:0;z-index:13;display:flex;align-items:center;justify-content:space-between;gap:9px;margin:12px -2px 0;padding:11px 2px max(11px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(248,249,253,0),#f8f9fd 22%)}
+  .dc-mobile-form-footer button{min-height:46px;padding:11px 15px;border:1px solid #d9deea;border-radius:12px;background:#fff;color:#344054;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+  .dc-mobile-form-footer button:disabled{opacity:.42;cursor:not-allowed}
+  .dc-mobile-form-footer .dc-mobile-next{flex:1;border-color:transparent;background:linear-gradient(135deg,#5545aa,#8067ce);color:#fff;box-shadow:0 7px 16px rgba(85,69,170,.2)}
+  #formContent.dc-mobile-form-mode .full-btn.dc-mobile-original-generate{display:none!important}
+  #formContent.dc-mobile-form-mode .document-tips-field.dc-mobile-step-active{background:#f7f5ff;border-color:#ded7f7}
+}
+@media(prefers-reduced-motion:reduce){.dc-mobile-guide-track span{transition:none}}
 </style>
 
 <script id="doccraftAdaptiveFormsScript">
 (function(){
- let studioField=null,studioFields=[],studioIndex=0,observer=null;
+ const root=document.getElementById('formContent');
+ if(!root)return;
+ const mobileQuery=window.matchMedia('(max-width: 680px)');
+ let steps=[],current=0,observer=null,refreshQueued=false;
  const $=id=>document.getElementById(id);
- function fields(){const root=$('formContent');return root?[...root.querySelectorAll('input:not([type=file]):not([type=hidden]),textarea,select')].filter(e=>!e.disabled&&!e.closest('[hidden]')&&e.offsetParent!==null):[];}
- function visible(el){if(!el)return;requestAnimationFrame(()=>setTimeout(()=>{const h=window.visualViewport?.height||innerHeight,r=el.getBoundingClientRect();if(r.bottom>h-24||r.top<12)el.scrollIntoView({block:'center',behavior:'smooth'});},180));}
- function grow(el,keepCaret=true){
-  const base=112;
-  const max=Math.max(base,Math.min(360,Math.floor((window.visualViewport?.height||window.innerHeight)*.45)));
-  el.style.height='auto';
-  el.style.maxHeight=max+'px';
-  const content=el.scrollHeight;
-  const target=Math.min(Math.max(content,base),max);
-  el.style.height=target+'px';
-  const overflowing=content>max;
-  el.style.overflowY=overflowing?'auto':'hidden';
-  el.style.overscrollBehavior='contain';
-  if(keepCaret&&overflowing&&el===document.activeElement&&el.selectionEnd===el.value.length){
-   el.scrollTop=el.scrollHeight-el.clientHeight;
+ const controlsSelector='input:not([type=file]):not([type=hidden]):not([type=button]):not([type=submit]),textarea,select';
+ function labelFor(group){
+  const label=group.querySelector('label');
+  if(!label)return 'Your details';
+  const copy=label.cloneNode(true);
+  copy.querySelectorAll('.form-hint').forEach(n=>n.remove());
+  return (copy.textContent||'Your details').replace(/\s+/g,' ').trim();
+ }
+ function helpFor(group,control){
+  const hint=group.querySelector('.form-hint');
+  const text=hint?(hint.textContent||'').replace(/\s+/g,' ').trim():'';
+  return text||control?.getAttribute('placeholder')||'Add the details you know. You can leave this blank if it does not apply.';
+ }
+ function visibleInForm(el){return !!(el&&el.getClientRects().length&&!el.closest('[hidden]'));}
+ function buildSteps(){
+  const ordered=Array.from(root.querySelectorAll('.section-sep, .form-group'));
+  let section='';
+  const next=[];
+  ordered.forEach(node=>{
+   if(node.classList.contains('section-sep')){section=(node.textContent||'').replace(/\s+/g,' ').trim();return;}
+   const control=node.querySelector(controlsSelector);
+   if(!control||!visibleInForm(node))return;
+   next.push({group:node,section,control,title:labelFor(node),help:helpFor(node,control)});
+  });
+  steps=next;
+  current=Math.min(current,Math.max(0,steps.length-1));
+ }
+ function ensureGuide(){
+  let guide=root.querySelector('.dc-mobile-form-guide');
+  if(!guide){
+   guide=document.createElement('section');
+   guide.className='dc-mobile-form-guide';
+   guide.setAttribute('aria-live','polite');
+   guide.innerHTML='<div class="dc-mobile-guide-top"><span class="dc-mobile-guide-eyebrow">Your document · Step by step</span><span class="dc-mobile-guide-count" id="dcMobileGuideCount"></span></div><div class="dc-mobile-guide-title" id="dcMobileGuideTitle">Let’s complete your details</div><p class="dc-mobile-guide-help" id="dcMobileGuideHelp">One section at a time. Your entries stay in the form.</p><div class="dc-mobile-guide-track" aria-hidden="true"><span id="dcMobileGuideProgress"></span></div>';
+   root.insertBefore(guide,root.firstChild);
+  }
+  let footer=root.querySelector('.dc-mobile-form-footer');
+  if(!footer){
+   footer=document.createElement('nav');
+   footer.className='dc-mobile-form-footer';
+   footer.setAttribute('aria-label','Form navigation');
+   footer.innerHTML='<button type="button" id="dcMobilePrevious">Previous</button><button type="button" id="dcMobileNext" class="dc-mobile-next">Continue</button>';
+   root.appendChild(footer);
+   $('dcMobilePrevious').addEventListener('click',()=>move(-1));
+   $('dcMobileNext').addEventListener('click',()=>move(1));
   }
  }
- function quickNext(el){const a=fields(),n=a[a.indexOf(el)+1];if(n){n.focus({preventScroll:true});visible(n);}else el.blur();}
- function ensure(){
-  if($('dcFocusStudio'))return;
-  const o=document.createElement('section');o.id='dcFocusStudio';o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','dcFocusTitle');
-  o.innerHTML='<div class="dc-focus-shell"><header class="dc-focus-head"><div><div class="dc-focus-eyebrow">DocCraft · Focus Studio</div><div class="dc-focus-title" id="dcFocusTitle">Write with room to think</div></div><div class="dc-focus-count" id="dcFocusCount">Step 1</div></header><div class="dc-focus-progress"><span id="dcFocusProgress"></span></div><div class="dc-focus-body"><nav class="dc-focus-steps" id="dcFocusSteps" aria-label="Form steps"></nav><div class="dc-focus-work"><p class="dc-focus-hint" id="dcFocusHint">Your writing stays connected to the original form.</p><textarea id="dcFocusEditor" aria-label="Expanded field editor" spellcheck="true"></textarea></div></div><footer class="dc-focus-foot"><button type="button" id="dcFocusClose">Close</button><div style="display:flex;gap:8px"><button type="button" id="dcFocusBack">Previous</button><button type="button" class="dc-focus-done" id="dcFocusNext">Done &amp; next</button></div></footer></div>';
-  document.body.appendChild(o);
-  $('dcFocusClose').onclick=close;$('dcFocusBack').onclick=()=>move(-1);$('dcFocusNext').onclick=()=>move(1);
-  $('dcFocusEditor').addEventListener('input',()=>{sync();resizeFocusEditor(true);});
-  o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
+ function clearMobileClasses(){
+  root.classList.remove('dc-mobile-form-mode');
+  root.querySelectorAll('.dc-mobile-step-hidden,.dc-mobile-step-active,.dc-mobile-section-hidden,.dc-mobile-section-active,.dc-mobile-original-generate').forEach(el=>el.classList.remove('dc-mobile-step-hidden','dc-mobile-step-active','dc-mobile-section-hidden','dc-mobile-section-active','dc-mobile-original-generate'));
+  root.querySelector('.dc-mobile-form-guide')?.remove();
+  root.querySelector('.dc-mobile-form-footer')?.remove();
  }
- function sync(){if(!studioField)return;studioField.value=$('dcFocusEditor').value;studioField.dispatchEvent(new Event('input',{bubbles:true}));}
- function resizeFocusEditor(keepCaret){
-  const e=$('dcFocusEditor'),w=e?.closest('.dc-focus-work');
-  if(!e||!w)return;
-  const hint=$('dcFocusHint');
-  const available=Math.max(112,w.clientHeight-(hint&&!hint.hidden?hint.offsetHeight+12:0));
-  const startingHeight=336; // Three times the previous 112px starting canvas.
-  e.style.maxHeight=available+'px';
-  e.style.height='auto';
-  const contentHeight=e.scrollHeight;
-  const target=Math.min(Math.max(contentHeight,startingHeight),available);
-  e.style.height=target+'px';
-  const overflowing=contentHeight>available;
-  e.style.overflowY=overflowing?'auto':'hidden';
-  if(keepCaret&&overflowing&&e.selectionEnd===e.value.length)e.scrollTop=e.scrollHeight-e.clientHeight;
+ function renderStep(){
+  if(!mobileQuery.matches){clearMobileClasses();return;}
+  buildSteps();
+  if(!steps.length){clearMobileClasses();return;}
+  ensureGuide();
+  root.classList.add('dc-mobile-form-mode');
+  root.querySelectorAll('.form-group').forEach(el=>el.classList.add('dc-mobile-step-hidden'));
+  root.querySelectorAll('.section-sep').forEach(el=>el.classList.add('dc-mobile-section-hidden'));
+  const step=steps[current];
+  step.group.classList.remove('dc-mobile-step-hidden');
+  step.group.classList.add('dc-mobile-step-active');
+  if(step.section){
+   const headings=Array.from(root.querySelectorAll('.section-sep'));
+   const heading=headings.find(el=>(el.textContent||'').replace(/\s+/g,' ').trim()===step.section&&el.compareDocumentPosition(step.group)&Node.DOCUMENT_POSITION_FOLLOWING);
+   if(heading){heading.classList.remove('dc-mobile-section-hidden');heading.classList.add('dc-mobile-section-active');}
+  }
+  const guideCount=$('dcMobileGuideCount'),guideTitle=$('dcMobileGuideTitle'),guideHelp=$('dcMobileGuideHelp'),progress=$('dcMobileGuideProgress');
+  if(guideCount)guideCount.textContent=(current+1)+' of '+steps.length;
+  if(guideTitle)guideTitle.textContent=step.title;
+  if(guideHelp)guideHelp.textContent=step.help;
+  if(progress)progress.style.width=((current+1)/steps.length*100)+'%';
+  const previous=$('dcMobilePrevious'),next=$('dcMobileNext');
+  if(previous)previous.disabled=current===0;
+  const isLast=current===steps.length-1;
+  if(next)next.textContent=isLast?'Generate document':'Continue';
+  root.querySelectorAll('.full-btn').forEach(button=>button.classList.add('dc-mobile-original-generate'));
  }
- function paint(){
-  studioField=studioFields[studioIndex];if(!studioField)return;
-  const name=(studioField.labels?.[0]?.innerText||studioField.closest('.form-group')?.querySelector('label')?.innerText||studioField.getAttribute('aria-label')||studioField.id||'Form field').replace(/\s+/g,' ').trim();
-  $('dcFocusTitle').textContent=name;$('dcFocusEditor').value=studioField.value||'';$('dcFocusEditor').placeholder=studioField.placeholder||'Write your answer here…';
-  $('dcFocusHint').textContent=studioField.placeholder||'Take your time. Your answer is saved into the original form field.';
-  $('dcFocusCount').textContent='Step '+(studioIndex+1)+' of '+studioFields.length;$('dcFocusProgress').style.width=((studioIndex+1)/studioFields.length*100)+'%';
-  const nav=$('dcFocusSteps');nav.replaceChildren();
-  studioFields.forEach((el,i)=>{const b=document.createElement('button');b.type='button';b.className='dc-focus-step'+(i===studioIndex?' is-current':'')+(el.value?' is-done':'');b.textContent=(el.labels?.[0]?.innerText||el.closest('.form-group')?.querySelector('label')?.innerText||el.id||'Field '+(i+1)).replace(/\s+/g,' ').trim();b.onclick=()=>{sync();studioIndex=i;paint();};nav.appendChild(b);});
-  $('dcFocusBack').disabled=studioIndex===0;$('dcFocusNext').textContent=studioIndex===studioFields.length-1?'Done & close':'Done & next';$('dcFocusEditor').focus();requestAnimationFrame(()=>resizeFocusEditor(false));
+ function move(direction){
+  if(!steps.length)return;
+  if(direction>0&&current===steps.length-1){
+   const generate=root.querySelector('.full-btn');
+   if(generate){generate.click();return;}
+   return;
+  }
+  current=Math.max(0,Math.min(steps.length-1,current+direction));
+  renderStep();
+  const active=steps[current]?.group;
+  if(active)active.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  }
- function open(el){ensure();studioFields=fields().filter(x=>x.tagName==='TEXTAREA'||x.tagName==='INPUT');if(!studioFields.includes(el))studioFields.push(el);studioIndex=studioFields.indexOf(el);$('dcFocusStudio').hidden=false;document.body.style.overflow='hidden';fitStudioViewport();paint();}
- function move(d){sync();const n=studioIndex+d;if(n<0)return;if(n>=studioFields.length){close();return;}studioIndex=n;paint();}
- function close(){sync();$('dcFocusStudio').hidden=true;document.body.style.overflow='';const el=studioField;studioField=null;if(el){el.focus({preventScroll:true});visible(el);}}
- function enhance(root){
-  root.querySelectorAll('textarea').forEach(el=>{if(el.dataset.dcAdaptive)return;el.dataset.dcAdaptive='1';el.classList.add('dc-auto-grow');grow(el);el.addEventListener('input',()=>grow(el,true));el.addEventListener('focus',()=>{grow(el,false);visible(el);});const g=el.closest('.form-group');if(g&&!g.querySelector('.dc-focus-launch')){const b=document.createElement('button');b.type='button';b.className='dc-focus-launch';b.innerHTML='<span aria-hidden="true">↗</span> Open writing space';b.onclick=()=>open(el);g.appendChild(b);}});
-  root.querySelectorAll('input:not([type=file]):not([type=hidden]),select').forEach(el=>{if(el.dataset.dcAdaptive)return;el.dataset.dcAdaptive='1';el.addEventListener('focus',()=>visible(el));if(el.tagName==='INPUT'&&!['checkbox','radio','button','submit'].includes(el.type))el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();quickNext(el);}});});
+ function refresh(){
+  if(refreshQueued)return;
+  refreshQueued=true;
+  requestAnimationFrame(()=>{refreshQueued=false;renderStep();});
  }
- function init(){const root=$('formContent');if(!root)return;enhance(root);if(observer)observer.disconnect();observer=new MutationObserver(()=>enhance(root));observer.observe(root,{childList:true,subtree:true});}
+ function init(){
+  renderStep();
+  if(observer)observer.disconnect();
+  observer=new MutationObserver(()=>refresh());
+  observer.observe(root,{childList:true,subtree:true});
+ }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
- function fitStudioViewport(){const o=$('dcFocusStudio');if(!o||o.hidden)return;const v=window.visualViewport;const h=v?v.height:window.innerHeight;o.style.height=h+'px';o.style.top=(v?v.offsetTop:0)+'px';o.classList.toggle('dc-keyboard-open',!!v&&window.innerHeight-h>100);requestAnimationFrame(()=>resizeFocusEditor(false));}window.addEventListener('resize',()=>{fitStudioViewport();if($('dcFocusStudio')&&!$('dcFocusStudio').hidden)visible($('dcFocusEditor'));});if(window.visualViewport){window.visualViewport.addEventListener('resize',fitStudioViewport);window.visualViewport.addEventListener('scroll',fitStudioViewport);}
+ if(mobileQuery.addEventListener)mobileQuery.addEventListener('change',()=>{current=0;renderStep();});
+ else mobileQuery.addListener(()=>{current=0;renderStep();});
 })();
 </script>
 <script src="/static/premium_templates.js?v=1" defer></script>
