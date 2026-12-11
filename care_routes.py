@@ -7,6 +7,7 @@ from collections import defaultdict, deque
 
 from flask import Blueprint, current_app, jsonify, request
 from openai import OpenAI
+from itsdangerous import URLSafeTimedSerializer
 
 care_bp = Blueprint("care_bp", __name__)
 
@@ -289,7 +290,14 @@ def care_chat():
                         draft_preview = None
                 else:
                     draft_preview = None
-                return jsonify({"success": True, "reply": message_text.strip()[:1600], "options": options, "fields": safe_fields, "ready_to_generate": ready, "draft_preview": draft_preview, "guided": True})
+                draft_token = None
+                if ready and isinstance(draft_preview, dict) and current_app.secret_key:
+                    from auth_routes import authenticated_user
+                    user = authenticated_user()
+                    if user is not None:
+                        signer = URLSafeTimedSerializer(current_app.secret_key, salt="doccraft-live-draft-v1")
+                        draft_token = signer.dumps({"uid": user.id, "doc_type": doc_type, "draft": draft_preview})
+                return jsonify({"success": True, "reply": message_text.strip()[:1600], "options": options, "fields": safe_fields, "ready_to_generate": ready, "draft_preview": draft_preview, "draft_token": draft_token, "guided": True})
             except (ValueError, TypeError, json.JSONDecodeError):
                 current_app.logger.warning("Guided document assistant returned an invalid structured response.")
                 return jsonify({"success": True, "reply": answer[:1600], "options": [], "ready_to_generate": False, "guided": True})

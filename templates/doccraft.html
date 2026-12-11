@@ -3479,7 +3479,7 @@ function workspaceSnapshot() {
     else fields[el.id] = { type: el.tagName.toLowerCase(), value: el.value };
   });
   return { version: 1, savedAt: Date.now(), workspaceKey: activeWorkspaceKey, label: workspaceTabs.find(tab => tab.key === activeWorkspaceKey)?.label || 'Workspace', state: JSON.parse(JSON.stringify(state)), fields,
-    chat: documentChatHistory.slice(-80), guidedQuestionCount, liveDraftActive, liveDraftData };
+    chat: documentChatHistory.slice(-80), guidedQuestionCount, liveDraftActive, liveDraftData, liveDraftToken };
 }
 function writeWorkspaceLocal(snapshot) {
   try { const key = snapshot.workspaceKey || activeWorkspaceKey; localStorage.setItem(workspaceStorageKey + ':' + key, JSON.stringify(snapshot)); } catch (error) { console.warn('Local workspace save unavailable', error); }
@@ -3614,6 +3614,7 @@ function restoreWorkspaceSnapshot(snapshot) {
   guidedQuestionCount = Number(snapshot.guidedQuestionCount || 0);
   liveDraftActive = snapshot.liveDraftActive === true;
   liveDraftData = snapshot.liveDraftData && typeof snapshot.liveDraftData === 'object' ? snapshot.liveDraftData : null;
+  liveDraftToken = typeof snapshot.liveDraftToken === 'string' ? snapshot.liveDraftToken : null;
   if (liveDraftActive && liveDraftData) {
     renderLiveDocumentDraft(liveDraftData);
   } else if (state.tool === 'resume' && state.resume?.name) {
@@ -3849,6 +3850,7 @@ async function sendMessage(selectedAnswer) {
   if (approval) approval.hidden = true;
   btn.disabled = true;
   documentChatHistory.push({ role: 'user', content: msg });
+  liveDraftToken = null;
   scheduleWorkspaceSave();
   addSpinner('Thinking…');
   try {
@@ -3875,6 +3877,7 @@ async function sendMessage(selectedAnswer) {
     addMsg(reply, 'ai');
     if (json.guided) renderGuidedReply(json.options, json.ready_to_generate, json.fields);
     if (json.draft_preview && typeof json.draft_preview === 'object') {
+      liveDraftToken = typeof json.draft_token === 'string' ? json.draft_token : null;
       renderLiveDocumentDraft(json.draft_preview);
       addMsg('I have updated your working document on the right. Review the actual wording as we go; tell me what to change or add. This is a review draft, not the final approved generation.', 'ai');
     }
@@ -3916,7 +3919,7 @@ async function approveAndGenerate() {
         user_input: userInput,
         email: billingEmailValue(),
         request_id: requestId,
-        extra: { currentData: state.tool === 'portfolio' ? state.portfolio : state.resume, workingDraft: liveDraftData }
+        extra: { currentData: state.tool === 'portfolio' ? state.portfolio : state.resume, workingDraft: liveDraftData, workingDraftToken: liveDraftToken }
       })
     });
     const json = await res.json();
@@ -4221,6 +4224,7 @@ function escapeHtml(s) { return esc(s); }
 
 let liveDraftActive = false;
 let liveDraftData = null;
+let liveDraftToken = null;
 function renderLiveDocumentDraft(draft) {
   if (!draft || typeof draft !== 'object') return;
   liveDraftData = JSON.parse(JSON.stringify(draft));

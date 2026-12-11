@@ -667,7 +667,26 @@ def create_app(test_config=None):
                     "and flag material conflicts or missing facts in quality_notes."
                 )
 
-            if ai_provider == "gemini":
+            signed_working_draft = None
+            working_draft_token = extra.get("workingDraftToken")
+            if isinstance(working_draft_token, str) and working_draft_token:
+                from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
+                signer = URLSafeTimedSerializer(app.secret_key, salt="doccraft-live-draft-v1")
+                try:
+                    signed_payload = signer.loads(working_draft_token, max_age=3600)
+                    if (isinstance(signed_payload, dict)
+                        and signed_payload.get("uid") == user.id
+                        and signed_payload.get("doc_type") == doc_type
+                        and isinstance(signed_payload.get("draft"), dict)):
+                        signed_working_draft = signed_payload["draft"]
+                except (BadSignature, SignatureExpired):
+                    signed_working_draft = None
+
+            if signed_working_draft is not None:
+                # The user has already reviewed this server-signed AI draft.
+                # Reuse it instead of paying the latency of a second model call.
+                raw = json.dumps(signed_working_draft, ensure_ascii=False)
+            elif ai_provider == "gemini":
                 from google import genai
                 from google.genai import types
 
@@ -771,6 +790,7 @@ def create_app(test_config=None):
                 "success": True,
                 "data": data,
                 "reply": REPLY_MESSAGES[doc_type],
+                "draft_reused": signed_working_draft is not None,
                 "request_id": request_key,
                 "preview_only": bool(preview_only),
                 "wallet_balance": int(wallet.balance_credits) if wallet is not None else None,
