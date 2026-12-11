@@ -3931,8 +3931,8 @@ async function approveAndGenerate() {
       addMsg(json.error || 'Something went wrong. Please try again.', 'ai');
       if (json.requires_topup || res.status === 402) toggleWalletPalette();
       if (liveDraftData) {
-        if (state.tool === 'resume') renderResume(state.resume, true);
-        else if (state.tool === 'portfolio') renderPortfolio(state.portfolio, true);
+        if (state.tool === 'resume') renderResume(state.resume);
+        else if (state.tool === 'portfolio') renderPortfolio(state.portfolio);
       }
     }
   } catch (error) {
@@ -4251,8 +4251,8 @@ function clearLiveDraftStage() {
   const sheet = document.getElementById('docSheet');
   if (sheet) delete sheet.dataset.documentStage;
 }
-function renderResume(d, allowPartialDraft = false) {
-  if (!d || (!d.name && !allowPartialDraft)) return;
+function renderResume(d) {
+  if (!d || !d.name) return;
   applyDocumentStyle();
   const premiumModern = state.template === 'premium-aurora' || state.template === 'premium-creative';
   const layout = state.subType !== 'resume' ? (premiumModern ? 'modern' : 'classic')
@@ -4320,8 +4320,8 @@ function renderMinimal(d) {
   document.getElementById('docSheet').innerHTML = `<div class="tpl-minimal"><div class="min-head"><h1>${esc(d.name)}</h1><div class="min-contact">${contact}</div></div>${d.summary?`<p class="min-summary">${esc(d.summary)}</p>`:''}${skillsHtml?`<div class="min-section"><div class="min-section-title">Core Skills</div><div class="min-skills">${skillsHtml}</div></div>`:''}${expHtml?`<div class="min-section"><div class="min-section-title">Experience</div>${expHtml}</div>`:''}${eduHtml?`<div class="min-section"><div class="min-section-title">Education</div>${eduHtml}</div>`:''}${projectHtml?`<div class="min-section"><div class="min-section-title">Projects</div>${projectHtml}</div>`:''}${achievementHtml?`<div class="min-section"><div class="min-section-title">Achievements</div><ul>${achievementHtml}</ul></div>`:''}${langHtml?`<div class="min-section"><div class="min-section-title">Languages</div><div class="min-skills">${langHtml}</div></div>`:''}${(d.certifications||[]).length?`<div class="min-section"><div class="min-section-title">Certifications & Training</div><p>${(d.certifications||[]).map(esc).join(', ')}</p></div>`:''}${(d.interests||[]).length?`<div class="min-section"><div class="min-section-title">Professional Interests</div><p>${(d.interests||[]).map(esc).join(', ')}</p></div>`:''}${refereeHtml?`<div class="min-section"><div class="min-section-title">Referees</div>${refereeHtml}</div>`:''}</div>`;
 }
 
-function renderPortfolio(d, allowPartialDraft = false) {
-  if (!d || (!d.name && !allowPartialDraft)) return;
+function renderPortfolio(d) {
+  if (!d || !d.name) return;
   applyDocumentStyle();
   const contacts = [d.contact?.email?`<span class="pf-contact-chip">✉ ${esc(d.contact.email)}</span>`:'',d.contact?.github?`<span class="pf-contact-chip">⌥ ${esc(d.contact.github)}</span>`:'',d.contact?.linkedin?`<span class="pf-contact-chip">🔗 ${esc(d.contact.linkedin)}</span>`:''].filter(Boolean).join('');
   const skillsHtml = (d.skills||[]).map(s=>`<span class="pf-skill"><span class="pf-skill-dot"></span>${esc(s.name||s)}</span>`).join('');
