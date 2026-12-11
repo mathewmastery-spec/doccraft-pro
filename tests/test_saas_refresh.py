@@ -67,33 +67,29 @@ def test_review_and_edit_navigation_never_consumes_wallet_credits():
     assert "previewVisible = !previewVisible" in toggle
 
 
-def test_my_work_button_opens_a_dedicated_saved_workspace_library():
+def test_saved_workspace_library_lists_local_and_all_account_workspaces_inside_more():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
-    assert 'id="myWorkTrigger"' in html
-    assert 'onclick="openSavedWorkspaces()"' in html
-    assert 'id="savedWorkspacesDialog"' in html
-    assert 'role="dialog"' in html and 'aria-modal="true"' in html
-
-
-def test_saved_workspace_library_lists_local_and_all_account_workspaces():
-    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="workspaceNavMenu"' in html
+    assert '<h3>My Work</h3>' in html
+    assert 'id="savedWorkspacesList"' in html
+    assert 'id="savedWorkspacesSearch"' in html
     assert "localStorage.length" in html
     assert "fetch('/api/workspaces'" in html
-    assert "openSavedWorkspace(item.key, item.label)" in html
+    assert "openSavedWorkspace(item.key,item.label)" in html
     assert "filterSavedWorkspaces(this.value)" in html
     assert ".slice(0,12)" not in html
     assert "workspaceTabs.length < 12" not in html
 
 
-def test_opening_the_current_saved_workspace_restores_cloud_copy_without_fake_tab():
+def test_opening_a_saved_workspace_restores_cloud_copy_without_dialog_or_fake_tab():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
     start = html.index("async function openSavedWorkspace")
-    end = html.index("document.getElementById('savedWorkspacesDialog')?.addEventListener", start)
+    end = html.index("async function renameSavedWorkspace", start)
     opener = html[start:end]
     assert "fetch('/api/workspace?key='" in opener
     assert "restoreWorkspaceSnapshot(snapshot)" in opener
     assert "__reload__" not in opener
-
+    assert "savedWorkspacesDialog" not in html
 
 def test_my_work_is_inside_more_menu_without_a_duplicate_navigation_tab():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
