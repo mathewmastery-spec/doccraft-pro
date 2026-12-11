@@ -65,3 +65,21 @@ def test_review_and_edit_navigation_never_consumes_wallet_credits():
     toggle = html[toggle_start:toggle_end]
     assert "authorizeDocumentAction" not in toggle
     assert "previewVisible = !previewVisible" in toggle
+
+
+def test_my_work_button_opens_a_dedicated_saved_workspace_library():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="myWorkTrigger"' in html
+    assert 'onclick="openSavedWorkspaces()"' in html
+    assert 'id="savedWorkspacesDialog"' in html
+    assert 'role="dialog"' in html and 'aria-modal="true"' in html
+
+
+def test_saved_workspace_library_lists_local_and_all_account_workspaces():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert "localStorage.length" in html
+    assert "fetch('/api/workspaces'" in html
+    assert "openSavedWorkspace(item.key, item.label)" in html
+    assert "filterSavedWorkspaces(this.value)" in html
+    assert ".slice(0,12)" not in html
+    assert "workspaceTabs.length < 12" not in html

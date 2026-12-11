@@ -1122,6 +1122,36 @@ body{
 @keyframes dcFinalizeSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.finalizing-spinner{animation:none}}
 
+
+.my-work-trigger{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(99,102,241,.24);background:rgba(99,102,241,.08);color:var(--text)!important;font-weight:750}
+.my-work-trigger:hover{border-color:var(--accent);background:rgba(99,102,241,.16)}
+.saved-workspaces-overlay{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:18px;background:rgba(8,12,24,.68);backdrop-filter:blur(9px)}
+.saved-workspaces-overlay[hidden]{display:none!important}
+.saved-workspaces-dialog{width:min(680px,100%);max-height:min(82dvh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(148,163,184,.24);border-radius:20px;background:var(--surface);box-shadow:0 28px 90px rgba(0,0,0,.42);color:var(--text)}
+.saved-workspaces-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px 16px;border-bottom:1px solid var(--border)}
+.saved-workspaces-kicker{font-size:9px;font-weight:850;letter-spacing:1.5px;color:var(--accent)}
+.saved-workspaces-header h2{margin:5px 0;font-size:24px;letter-spacing:-.5px}
+.saved-workspaces-header p{max-width:470px;color:var(--text2);font-size:12px;line-height:1.5}
+.saved-workspaces-close{width:36px;height:36px;flex:0 0 36px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);font-size:23px;cursor:pointer}
+.saved-workspaces-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px 10px}
+.saved-workspaces-search{display:flex;align-items:center;gap:8px;min-width:0;max-width:420px;flex:1;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface2);color:var(--text2)}
+.saved-workspaces-search input{width:100%;min-height:40px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:12px}
+.saved-workspaces-count{flex:0 0 auto;color:var(--text3);font-size:10px}
+.saved-workspaces-list{display:grid;gap:8px;min-height:120px;overflow-y:auto;padding:8px 24px 18px}
+.saved-workspace-item{display:flex;align-items:center;gap:13px;width:100%;min-height:68px;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface2);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.saved-workspace-item:hover,.saved-workspace-item:focus-visible{border-color:var(--accent);background:rgba(99,102,241,.1);outline:none;transform:translateY(-1px)}
+.saved-workspace-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(99,102,241,.2);border-radius:11px;background:rgba(99,102,241,.1);color:#a5b4fc;font-size:17px}
+.saved-workspace-copy{min-width:0;flex:1}
+.saved-workspace-copy strong,.saved-workspace-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-workspace-copy strong{font-size:12px;font-weight:750}
+.saved-workspace-copy small{margin-top:5px;color:var(--text3);font-size:10px}
+.saved-workspace-open{color:var(--accent);font-size:18px}
+.saved-workspaces-empty{padding:34px 18px;border:1px dashed var(--border);border-radius:13px;color:var(--text2);font-size:12px;line-height:1.5;text-align:center}
+.saved-workspaces-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 24px;border-top:1px solid var(--border);color:var(--text3);font-size:10px}
+.saved-workspaces-new{padding:9px 13px;border:1px solid rgba(99,102,241,.32);border-radius:10px;background:rgba(99,102,241,.12);color:var(--text);font:700 11px 'Inter',sans-serif;cursor:pointer}
+@media(max-width:680px){.navbar{gap:7px;padding-inline:10px}.nav-workspaces{gap:5px}.my-work-trigger{padding:7px 9px;font-size:11px}.workspace-nav-trigger{padding:7px 8px}.workspace-more-label{font-size:18px}.saved-workspaces-overlay{align-items:end;padding:8px}.saved-workspaces-dialog{max-height:88dvh;border-radius:18px 18px 12px 12px}.saved-workspaces-header{padding:18px 16px 13px}.saved-workspaces-toolbar{padding:12px 16px 8px}.saved-workspaces-list{padding:8px 16px 14px}.saved-workspaces-footer{padding:12px 16px}.saved-workspaces-footer span{max-width:48%;line-height:1.4}}
+@media(prefers-reduced-motion:reduce){.saved-workspace-item{transition:none}}
+
 </style>
 
 <!-- DocCraft Pro visual refresh: presentation-only overrides; application markup and logic remain unchanged. -->
@@ -2055,6 +2085,7 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
       <button type="button" class="workspace-choice is-active" data-mode-choice="documents" aria-pressed="true" onclick="selectWorkspace('documents')"><span class="workspace-choice-mark">▤</span><span>Active</span></button>
       <button type="button" class="workspace-choice workspace-choice-explore" data-mode-choice="career" aria-pressed="false" onclick="selectWorkspace('career')"><span class="workspace-choice-mark">✧</span><span>Exploration</span><i class="workspace-live-dot" aria-hidden="true"></i></button>
     </div>
+    <button type="button" class="nav-tool my-work-trigger" id="myWorkTrigger" onclick="openSavedWorkspaces()" aria-haspopup="dialog" aria-controls="savedWorkspacesDialog"><span aria-hidden="true">▣</span> My Work</button>
     <button type="button" class="nav-tool workspace-nav-trigger" id="workspaceNavTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="workspaceNavMenu" onclick="toggleWorkspaceMenu()"><span class="workspace-more-label">More</span> <span class="workspace-chevron" aria-hidden="true">⌄</span></button>
     <div class="workspace-nav-menu workspace-nav-panel" id="workspaceNavMenu" hidden aria-label="Account, workspaces and assistance">
       <section class="workspace-nav-group workspace-nav-workspaces">
@@ -2100,6 +2131,21 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
     <button class="nav-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation" aria-expanded="false" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
   </div>
 </nav>
+
+<div class="saved-workspaces-overlay" id="savedWorkspacesDialog" hidden>
+  <section class="saved-workspaces-dialog" role="dialog" aria-modal="true" aria-labelledby="savedWorkspacesTitle" aria-describedby="savedWorkspacesDescription">
+    <header class="saved-workspaces-header">
+      <div><span class="saved-workspaces-kicker">YOUR DOCUMENT LIBRARY</span><h2 id="savedWorkspacesTitle">My Work</h2><p id="savedWorkspacesDescription">Pick up exactly where you left off. Your saved documents and in-progress workspaces live here.</p></div>
+      <button type="button" class="saved-workspaces-close" onclick="closeSavedWorkspaces()" aria-label="Close saved workspaces">×</button>
+    </header>
+    <div class="saved-workspaces-toolbar">
+      <label class="saved-workspaces-search"><span aria-hidden="true">⌕</span><input id="savedWorkspacesSearch" type="search" placeholder="Find a saved workspace…" oninput="filterSavedWorkspaces(this.value)"></label>
+      <span id="savedWorkspacesCount" class="saved-workspaces-count">Loading saved work…</span>
+    </div>
+    <div id="savedWorkspacesList" class="saved-workspaces-list" aria-live="polite"><div class="saved-workspaces-empty">Loading your saved workspaces…</div></div>
+    <footer class="saved-workspaces-footer"><span id="savedWorkspacesStorageNote">Your work is private to your account.</span><button type="button" class="saved-workspaces-new" onclick="closeSavedWorkspaces();createWorkspaceTab()">＋ New workspace</button></footer>
+  </section>
+</div>
 
 <!-- Optional discovery invitation: Active remains uninterrupted. -->
 <div class="workspace-discovery" id="workspaceDiscovery" role="region" aria-label="Explore another side of DocCraft">
@@ -2692,6 +2738,119 @@ function closeWorkspaceMenu() {
   if (menu) menu.hidden = true;
   if (trigger) trigger.setAttribute('aria-expanded', 'false');
 }
+let savedWorkspaceItems = [];
+function closeSavedWorkspaces() {
+  const dialog = document.getElementById('savedWorkspacesDialog');
+  if (dialog) dialog.hidden = true;
+  const trigger = document.getElementById('myWorkTrigger');
+  if (trigger) trigger.focus();
+}
+function filterSavedWorkspaces(query) {
+  const term = String(query || '').trim().toLowerCase();
+  const visible = savedWorkspaceItems.filter(item => (item.label + ' ' + item.key).toLowerCase().includes(term));
+  renderSavedWorkspaceItems(visible);
+}
+function renderSavedWorkspaceItems(items) {
+  const host = document.getElementById('savedWorkspacesList');
+  const count = document.getElementById('savedWorkspacesCount');
+  if (!host) return;
+  host.innerHTML = '';
+  if (count) count.textContent = items.length + (items.length === 1 ? ' workspace' : ' workspaces');
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'saved-workspaces-empty';
+    empty.textContent = savedWorkspaceItems.length ? 'No saved work matches that search.' : 'No saved workspaces yet. Start a document and DocCraft will save your progress here automatically.';
+    host.appendChild(empty);
+    return;
+  }
+  items.forEach(item => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'saved-workspace-item';
+    button.addEventListener('click', () => openSavedWorkspace(item.key, item.label));
+    const icon = document.createElement('span');
+    icon.className = 'saved-workspace-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '▤';
+    const copy = document.createElement('span');
+    copy.className = 'saved-workspace-copy';
+    const title = document.createElement('strong');
+    title.textContent = item.label || 'Saved workspace';
+    const meta = document.createElement('small');
+    const date = Number(item.savedAt || 0);
+    meta.textContent = (date ? 'Last saved ' + new Date(date).toLocaleString() : 'Saved workspace') + (item.source === 'account' ? ' · Account sync' : ' · This device');
+    copy.append(title, meta);
+    const arrow = document.createElement('span');
+    arrow.className = 'saved-workspace-open';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+    button.append(icon, copy, arrow);
+    host.appendChild(button);
+  });
+}
+async function openSavedWorkspaces() {
+  const dialog = document.getElementById('savedWorkspacesDialog');
+  const host = document.getElementById('savedWorkspacesList');
+  const count = document.getElementById('savedWorkspacesCount');
+  const note = document.getElementById('savedWorkspacesStorageNote');
+  if (!dialog || !host) return;
+  dialog.hidden = false;
+  host.innerHTML = '<div class="saved-workspaces-empty">Finding your saved work…</div>';
+  if (count) count.textContent = 'Loading…';
+  const items = new Map();
+  const prefix = workspaceStorageKey + ':';
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const storageKey = localStorage.key(i);
+      if (!storageKey || !storageKey.startsWith(prefix)) continue;
+      const key = storageKey.slice(prefix.length);
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(key)) continue;
+      try {
+        const snapshot = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (!snapshot || snapshot.version !== 1) continue;
+        items.set(key, {key, label: snapshot.label || workspaceTabs.find(tab => tab.key === key)?.label || 'Saved workspace', savedAt: Number(snapshot.savedAt || 0), source: 'device'});
+      } catch (_) {}
+    }
+  } catch (_) {}
+  workspaceTabs.forEach(tab => {
+    if (!items.has(tab.key)) items.set(tab.key, {key:tab.key,label:tab.label || 'Workspace',savedAt:0,source:'device'});
+  });
+  if (workspaceCloudEnabled) {
+    try {
+      const response = await fetch('/api/workspaces', {credentials:'same-origin'});
+      const data = await response.json();
+      if (response.ok && Array.isArray(data.workspaces)) data.workspaces.forEach(item => {
+        const previous = items.get(item.key);
+        const savedAt = Number(item.saved_at || previous?.savedAt || 0);
+        items.set(item.key, {key:item.key,label:item.label || previous?.label || 'Saved workspace',savedAt,source:'account'});
+      });
+    } catch (_) {}
+  }
+  savedWorkspaceItems = Array.from(items.values()).sort((a,b) => b.savedAt - a.savedAt);
+  renderSavedWorkspaceItems(savedWorkspaceItems);
+  if (note) note.textContent = workspaceCloudEnabled ? 'Showing work saved on this device and in your DocCraft account.' : 'Showing work saved in this browser on this device. Sign in to sync across devices.';
+  const search = document.getElementById('savedWorkspacesSearch');
+  if (search) { search.value = ''; search.focus(); }
+}
+async function openSavedWorkspace(key, label) {
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(String(key || ''))) return;
+  const dialog = document.getElementById('savedWorkspacesDialog');
+  if (dialog) dialog.hidden = true;
+  if (!workspaceTabs.some(tab => tab.key === key)) workspaceTabs.push({key, label:label || 'Saved workspace'});
+  else if (label) workspaceTabs.find(tab => tab.key === key).label = label;
+  persistWorkspaceTabs();
+  renderWorkspaceTabs();
+  if (key === activeWorkspaceKey) {
+    const local = (() => { try { return JSON.parse(localStorage.getItem(workspaceStorageKey + ':' + key) || 'null'); } catch (_) { return null; } })();
+    if (!local && workspaceCloudEnabled) await switchWorkspaceTab('__reload__');
+    return;
+  }
+  await switchWorkspaceTab(key);
+}
+document.getElementById('savedWorkspacesDialog')?.addEventListener('click', event => {
+  if (event.target?.id === 'savedWorkspacesDialog') closeSavedWorkspaces();
+});
+
 function toggleWorkspaceMenu() {
   const menu = document.getElementById('workspaceNavMenu');
   const trigger = document.getElementById('workspaceNavTrigger');
@@ -2772,7 +2931,7 @@ document.addEventListener('click', event => {
   if (wrap && !wrap.contains(event.target)) closeWorkspaceMenu();
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') closeWorkspaceMenu();
+  if (event.key === 'Escape') { const saved = document.getElementById('savedWorkspacesDialog'); if (saved && !saved.hidden) closeSavedWorkspaces(); else closeWorkspaceMenu(); }
 });
 
 function switchProductMode(mode) {
@@ -3547,7 +3706,6 @@ async function switchWorkspaceTab(key) {
   scheduleWorkspaceSave();
 }
 function createWorkspaceTab() {
-  if (workspaceTabs.length >= 12) { showToast('You can keep up to 12 workspace tabs open.'); return; }
   const key = 'work' + Date.now().toString(36);
   const tab = {key, label:'Document ' + (workspaceTabs.length + 1)};
   workspaceTabs.push(tab); activeWorkspaceKey = key; persistWorkspaceTabs(); renderWorkspaceTabs();
@@ -3648,8 +3806,8 @@ async function initialiseWorkspaceRecovery() {
   if (email) workspaceStorageKey = 'doccraft.workspace.v1:' + workspaceHash(email);
   let localSnapshot = null, cloudSnapshot = null;
   const tabsKey = workspaceStorageKey + ':tabs';
-  try { const savedTabs = JSON.parse(localStorage.getItem(tabsKey) || 'null'); if (Array.isArray(savedTabs) && savedTabs.length) workspaceTabs = savedTabs.filter(t => t && /^[A-Za-z0-9_-]{1,80}$/.test(t.key)).slice(0,12); } catch (_) {}
-  if (workspaceCloudEnabled) { try { const listResponse = await fetch('/api/workspaces', { credentials: 'same-origin' }); const listData = await listResponse.json(); if (listResponse.ok && Array.isArray(listData.workspaces)) { listData.workspaces.forEach(item => { if (!workspaceTabs.some(tab => tab.key === item.key) && workspaceTabs.length < 12) workspaceTabs.push({key:item.key,label:item.label || item.key}); }); } } catch (_) {} }
+  try { const savedTabs = JSON.parse(localStorage.getItem(tabsKey) || 'null'); if (Array.isArray(savedTabs) && savedTabs.length) workspaceTabs = savedTabs.filter(t => t && /^[A-Za-z0-9_-]{1,80}$/.test(t.key)); } catch (_) {}
+  if (workspaceCloudEnabled) { try { const listResponse = await fetch('/api/workspaces', { credentials: 'same-origin' }); const listData = await listResponse.json(); if (listResponse.ok && Array.isArray(listData.workspaces)) { listData.workspaces.forEach(item => { if (!workspaceTabs.some(tab => tab.key === item.key)) workspaceTabs.push({key:item.key,label:item.label || item.key}); }); } } catch (_) {} }
   activeWorkspaceKey = localStorage.getItem(tabsKey + ':active') || workspaceTabs[0]?.key || 'primary';
   if (!workspaceTabs.some(tab => tab.key === activeWorkspaceKey)) activeWorkspaceKey = workspaceTabs[0]?.key || 'primary';
   renderWorkspaceTabs();
