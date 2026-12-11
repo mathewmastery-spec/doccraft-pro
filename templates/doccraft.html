@@ -4237,12 +4237,12 @@ function renderLiveDocumentDraft(draft) {
     const data = {...draft};
     if (!data.name) data.name = 'Name to be added';
     state.resume = {...state.resume, ...data};
-    renderResume(state.resume, true);
+    renderResume(state.resume);
   } else if (state.tool === 'portfolio') {
     const data = {...draft};
     if (!data.name) data.name = 'Name to be added';
     state.portfolio = {...state.portfolio, ...data};
-    renderPortfolio(state.portfolio, true);
+    renderPortfolio(state.portfolio);
   } else if (state.tool === 'cover_letter' || state.tool === 'org_letter') {
     const content = draft.full_letter || draft.letter_text || '';
     if (content) {
