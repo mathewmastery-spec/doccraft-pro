@@ -1025,6 +1025,7 @@ body{
 .guided-field input:focus,.guided-field textarea:focus,.guided-field select:focus{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:600px){.workspace-recovery-strip{font-size:10px}.guided-reply-fields{grid-template-columns:1fr}}
 
+.workspace-recovery-strip{flex-wrap:wrap}.workspace-tabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.workspace-tab{border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text2);padding:5px 8px;font:inherit;font-size:10px;cursor:pointer}.workspace-tab.active{border-color:var(--accent);background:rgba(99,102,241,.15);color:var(--text)}.workspace-tab-add{color:var(--green);font-weight:700}
 </style>
 
 <!-- DocCraft Pro visual refresh: presentation-only overrides; application markup and logic remain unchanged. -->
@@ -2168,7 +2169,7 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
     <div class="left-panel">
       <div class="panel-top">
         <div class="career-session-banner" id="careerSessionBanner" hidden><span><b>Mode B · Career Launch</b><small id="careerSessionHint">Opportunity context is attached to this session.</small></span><button type="button" onclick="returnToCareerLaunch()">← Back to Career Launch</button></div>
-        <div class="workspace-recovery-strip"><span id="workspaceSaveStatus" role="status">Restoring your workspace…</span><span>Autosave is on</span></div>
+        <div class="workspace-recovery-strip"><span id="workspaceSaveStatus" role="status">Restoring your workspace…</span><div id="workspaceTabs" class="workspace-tabs" aria-label="Open workspaces"></div></div>
         <div class="panel-top-row">
           <div class="panel-title" id="panelTitle">Resume Builder</div>
           <button class="back-btn" onclick="returnToWorkspaceHome()">← Home</button>
@@ -3341,6 +3342,8 @@ let workspaceCloudEnabled = false;
 let workspaceStorageKey = 'doccraft.workspace.v1:guest';
 let workspaceSaveInFlight = false;
 let workspacePendingSnapshot = null;
+let workspaceTabs = [{ key: 'primary', label: 'Workspace 1' }];
+let activeWorkspaceKey = 'primary';
 function workspaceHash(value) {
   let hash = 2166136261;
   for (let i = 0; i < value.length; i++) { hash ^= value.charCodeAt(i); hash = Math.imul(hash, 16777619); }
@@ -3353,11 +3356,11 @@ function workspaceSnapshot() {
     if (el.type === 'checkbox' || el.type === 'radio') fields[el.id] = { type: el.type, checked: el.checked, value: el.value };
     else fields[el.id] = { type: el.tagName.toLowerCase(), value: el.value };
   });
-  return { version: 1, savedAt: Date.now(), state: JSON.parse(JSON.stringify(state)), fields,
+  return { version: 1, savedAt: Date.now(), label: workspaceTabs.find(tab => tab.key === activeWorkspaceKey)?.label || 'Workspace', state: JSON.parse(JSON.stringify(state)), fields,
     chat: documentChatHistory.slice(-80), guidedQuestionCount };
 }
 function writeWorkspaceLocal(snapshot) {
-  try { localStorage.setItem(workspaceStorageKey, JSON.stringify(snapshot)); } catch (error) { console.warn('Local workspace save unavailable', error); }
+  try { const key = snapshot.workspaceKey || activeWorkspaceKey; localStorage.setItem(workspaceStorageKey + ':' + key, JSON.stringify(snapshot)); } catch (error) { console.warn('Local workspace save unavailable', error); }
 }
 async function syncWorkspaceCloud(snapshot) {
   if (!workspaceCloudEnabled) return;
@@ -3365,7 +3368,7 @@ async function syncWorkspaceCloud(snapshot) {
   workspaceSaveInFlight = true;
   try {
     const response = await fetch('/api/workspace', { method: 'PUT', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'primary', workspace: snapshot }) });
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: snapshot.workspaceKey || activeWorkspaceKey, workspace: snapshot }) });
     if (response.status === 409) {
       const result = await response.json();
       if (result.workspace && Number(result.workspace.savedAt || 0) >= Number(snapshot.savedAt || 0)) {
@@ -3390,9 +3393,38 @@ function scheduleWorkspaceSave() {
   clearTimeout(workspaceSaveTimer);
   const snapshot = workspaceSnapshot();
   writeWorkspaceLocal(snapshot);
+  snapshot.workspaceKey = activeWorkspaceKey;
   const status = document.getElementById('workspaceSaveStatus');
   if (status) status.textContent = 'Saving…';
   workspaceSaveTimer = setTimeout(() => syncWorkspaceCloud(snapshot), 900);
+}
+function persistWorkspaceTabs() { try { localStorage.setItem(workspaceStorageKey + ':tabs', JSON.stringify(workspaceTabs)); localStorage.setItem(workspaceStorageKey + ':tabs:active', activeWorkspaceKey); } catch (_) {} }
+function renderWorkspaceTabs() {
+  const host = document.getElementById('workspaceTabs'); if (!host) return;
+  host.innerHTML = '';
+  workspaceTabs.forEach(tab => { const button = document.createElement('button'); button.type = 'button'; button.className = 'workspace-tab' + (tab.key === activeWorkspaceKey ? ' active' : ''); button.textContent = tab.label; button.addEventListener('click', () => switchWorkspaceTab(tab.key)); host.appendChild(button); });
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'workspace-tab workspace-tab-add'; add.textContent = '+ New'; add.addEventListener('click', createWorkspaceTab); host.appendChild(add);
+}
+async function switchWorkspaceTab(key) {
+  if (key === activeWorkspaceKey) return;
+  const old = workspaceSnapshot(); old.workspaceKey = activeWorkspaceKey; writeWorkspaceLocal(old); await syncWorkspaceCloud(old);
+  activeWorkspaceKey = key; persistWorkspaceTabs(); renderWorkspaceTabs();
+  let snapshot = null;
+  try { snapshot = JSON.parse(localStorage.getItem(workspaceStorageKey + ':' + key) || 'null'); } catch (_) {}
+  if (workspaceCloudEnabled) { try { const response = await fetch('/api/workspace?key=' + encodeURIComponent(key), {credentials:'same-origin'}); const data = await response.json(); if (response.ok && data.workspace && Number(data.workspace.savedAt || 0) > Number(snapshot?.savedAt || 0)) snapshot = data.workspace; } catch (_) {} }
+  if (snapshot) restoreWorkspaceSnapshot(snapshot); else { documentChatHistory = []; guidedQuestionCount = 0; const messages = document.getElementById('messages'); if (messages) messages.innerHTML = ''; openTool('resume'); }
+  scheduleWorkspaceSave();
+}
+function createWorkspaceTab() {
+  if (workspaceTabs.length >= 12) { showToast('You can keep up to 12 workspace tabs open.'); return; }
+  const key = 'work' + Date.now().toString(36);
+  const tab = {key, label:'Document ' + (workspaceTabs.length + 1)};
+  workspaceTabs.push(tab); activeWorkspaceKey = key; persistWorkspaceTabs(); renderWorkspaceTabs();
+  Object.assign(state, {tool:'resume',subType:'resume',clType:'job',orgType:'job_application',template:'classic',resume:{},portfolio:{},letter:'',orgLetter:'',workspaceMode:'documents',careerLaunchActive:false,careerLaunchBrief:null});
+  documentChatHistory = []; guidedQuestionCount = 0;
+  const messages = document.getElementById('messages'); if (messages) messages.innerHTML = '';
+  openTool('resume');
+  const snapshot = workspaceSnapshot(); snapshot.workspaceKey = key; writeWorkspaceLocal(snapshot); syncWorkspaceCloud(snapshot);
 }
 function restoreWorkspaceSnapshot(snapshot) {
   if (!snapshot || snapshot.version !== 1 || !snapshot.state) return;
@@ -3427,10 +3459,16 @@ async function initialiseWorkspaceRecovery() {
   } catch (_) {}
   if (email) workspaceStorageKey = 'doccraft.workspace.v1:' + workspaceHash(email);
   let localSnapshot = null, cloudSnapshot = null;
+  const tabsKey = workspaceStorageKey + ':tabs';
+  try { const savedTabs = JSON.parse(localStorage.getItem(tabsKey) || 'null'); if (Array.isArray(savedTabs) && savedTabs.length) workspaceTabs = savedTabs.filter(t => t && /^[A-Za-z0-9_-]{1,80}$/.test(t.key)).slice(0,12); } catch (_) {}
+  if (workspaceCloudEnabled) { try { const listResponse = await fetch('/api/workspaces', { credentials: 'same-origin' }); const listData = await listResponse.json(); if (listResponse.ok && Array.isArray(listData.workspaces)) { listData.workspaces.forEach(item => { if (!workspaceTabs.some(tab => tab.key === item.key) && workspaceTabs.length < 12) workspaceTabs.push({key:item.key,label:item.label || item.key}); }); } } catch (_) {} }
+  activeWorkspaceKey = localStorage.getItem(tabsKey + ':active') || workspaceTabs[0]?.key || 'primary';
+  if (!workspaceTabs.some(tab => tab.key === activeWorkspaceKey)) activeWorkspaceKey = workspaceTabs[0]?.key || 'primary';
+  renderWorkspaceTabs();
   try { localSnapshot = JSON.parse(localStorage.getItem(workspaceStorageKey) || 'null'); } catch (_) {}
   if (workspaceCloudEnabled) {
     try {
-      const response = await fetch('/api/workspace?key=primary', { credentials: 'same-origin' });
+      const response = await fetch('/api/workspace?key=' + encodeURIComponent(activeWorkspaceKey), { credentials: 'same-origin' });
       const result = await response.json();
       if (response.ok && result.workspace) cloudSnapshot = result.workspace;
     } catch (_) {}

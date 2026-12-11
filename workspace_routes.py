@@ -78,3 +78,16 @@ def delete_workspace():
     WorkspaceDraft.query.filter_by(user_id=user.id, workspace_key=key).delete()
     db.session.commit()
     return jsonify({"success": True})
+
+
+@workspace_bp.get("/api/workspaces")
+def list_workspaces():
+    user = authenticated_user()
+    if user is None:
+        return jsonify({"success": False, "error": "Sign in to list saved workspaces."}), 401
+    drafts = WorkspaceDraft.query.filter_by(user_id=user.id).order_by(WorkspaceDraft.updated_at.desc()).all()
+    return jsonify({"success": True, "workspaces": [
+        {"key": draft.workspace_key, "label": str((draft.payload or {}).get("label") or draft.workspace_key)[:80],
+         "saved_at": (draft.payload or {}).get("savedAt", 0)}
+        for draft in drafts
+    ]})
