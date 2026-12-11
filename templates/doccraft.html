@@ -1099,6 +1099,19 @@ body{
  .workspace-nav-menu .workspace-management-actions .workspace-danger-action{grid-column:1/-1}
 }
 
+
+.live-draft-status{display:inline-flex;align-items:center;gap:6px;margin-right:auto;padding:6px 9px;border:1px solid rgba(16,185,129,.25);border-radius:999px;background:rgba(16,185,129,.08);color:#16835d;font-size:10px;font-weight:750;white-space:nowrap}
+.live-draft-status[hidden]{display:none!important}
+.live-draft-status i{width:7px;height:7px;border-radius:50%;background:#16a36b;box-shadow:0 0 0 3px rgba(16,185,129,.12)}
+.live-draft-label{display:inline-flex;margin:0 0 14px;padding:6px 10px;border-radius:999px;background:rgba(99,102,241,.1);color:#6253b6;font-size:9px;font-weight:850;letter-spacing:.1em}
+.live-draft-notes{margin:14px;padding:10px 12px;border-left:3px solid #d6a54b;background:rgba(214,165,75,.08);color:var(--text2);font-size:11px;line-height:1.5}
+#chatApproval{gap:10px;align-items:center;justify-content:space-between}
+#approveGenerateBtn{min-height:44px;padding:11px 18px;border:0;border-radius:11px;background:linear-gradient(120deg,#6556d9,#377bdc);color:white;font:750 13px 'Inter',sans-serif;box-shadow:0 6px 18px rgba(83,93,190,.22);transition:transform .18s ease,opacity .18s ease}
+#approveGenerateBtn:hover:not(:disabled){transform:translateY(-1px)}
+#approveGenerateBtn:disabled{opacity:.68;cursor:wait;transform:none}
+#chatApproval[aria-busy="true"]{opacity:1}
+@media(max-width:700px){.live-draft-status{order:3;flex:1 0 100%;justify-content:center;margin:4px 0}.preview-actions{flex-wrap:wrap}#chatApproval{align-items:stretch;flex-direction:column}#approveGenerateBtn{width:100%}}
+
 </style>
 
 <!-- DocCraft Pro visual refresh: presentation-only overrides; application markup and logic remain unchanged. -->
@@ -2321,8 +2334,8 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
           <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Send message">Send <span aria-hidden="true">➤</span></button>
         </div>
           <div class="chat-approval" id="chatApproval" hidden>
-            <span>Have we understood the goal correctly?</span>
-            <button type="button" id="approveGenerateBtn" onclick="approveAndGenerate()">Approve goal &amp; generate</button>
+            <span>Review the live draft on the right. Approve when you're happy, or keep refining it here.</span>
+            <button type="button" id="approveGenerateBtn" onclick="approveAndGenerate()">Approve &amp; create final document</button>
           </div>
         </section>
       </div>
@@ -2372,6 +2385,7 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
           </select>
         </div>
         <div class="preview-actions">
+          <span id="liveDraftBanner" class="live-draft-status" hidden><i aria-hidden="true"></i> Working draft · updates as you brief</span>
           <button id="copyDocumentBtn" class="btn btn-sm btn-outline" onclick="copyDocument()">Copy</button>
           <button class="btn btn-sm btn-primary" id="downloadDocumentBtn" onclick="downloadDocument()">Download PDF</button>
         </div>
@@ -3833,6 +3847,10 @@ async function sendMessage(selectedAnswer) {
     scheduleWorkspaceSave();
     addMsg(reply, 'ai');
     if (json.guided) renderGuidedReply(json.options, json.ready_to_generate, json.fields);
+    if (json.draft_preview && typeof json.draft_preview === 'object') {
+      renderLiveDocumentDraft(json.draft_preview);
+      addMsg('I have updated your working document on the right. Review the actual wording as we go; tell me what to change or add. This is a review draft, not the final approved generation.', 'ai');
+    }
     if (approval) approval.hidden = json.ready_to_generate !== true;
   } catch (error) {
     removeSpinner();
@@ -3849,16 +3867,18 @@ async function approveAndGenerate() {
   const sendBtn = document.getElementById('sendBtn');
   const approval = document.getElementById('chatApproval');
   if (!approveBtn || approveBtn.disabled) return;
+  const originalLabel = approveBtn.textContent;
   approveBtn.disabled = true;
-  approveBtn.textContent = 'Preparing document…';
+  approveBtn.textContent = 'Creating your final document…';
   if (sendBtn) sendBtn.disabled = true;
   if (approval) approval.setAttribute('aria-busy', 'true');
+  setPreviewLoading();
   addSpinner('Generating your approved document…');
-
   const transcript = documentChatHistory.map(item =>
     (item.role === 'user' ? 'USER' : 'ASSISTANT') + ': ' + item.content
   ).join('\n\n');
-  const userInput = 'Create the requested ' + currentChatDocumentType() + ' using this approved conversation. Use only factual details supplied by the user or explicitly confirmed by the user. Treat assistant suggestions as suggestions, not facts, unless the user confirms them. Preserve all relevant user-provided information.\n\nAGREED CONVERSATION:\n' + transcript + (careerLaunchContextText() ? '\n\n' + careerLaunchContextText() : '');
+  const userInput = 'Create the requested ' + currentChatDocumentType() + ' using this approved conversation. Use only factual details supplied by the user or explicitly confirmed by the user. Treat assistant suggestions as suggestions, not facts, unless the user confirms them. Preserve all relevant user-provided information. If a working draft is supplied, refine it rather than starting over.\n\nAGREED CONVERSATION:\n' + transcript + (careerLaunchContextText() ? '\n\n' + careerLaunchContextText() : '');
+  const requestId = crypto.randomUUID();
   try {
     const res = await fetch('/api/generate', {
       method: 'POST',
@@ -3867,8 +3887,8 @@ async function approveAndGenerate() {
         doc_type: currentChatDocumentType(),
         user_input: userInput,
         email: billingEmailValue(),
-        request_id: crypto.randomUUID(),
-        extra: { currentData: state.tool === 'portfolio' ? state.portfolio : state.resume }
+        request_id: requestId,
+        extra: { currentData: state.tool === 'portfolio' ? state.portfolio : state.resume, workingDraft: liveDraftData }
       })
     });
     const json = await res.json();
@@ -3880,26 +3900,38 @@ async function approveAndGenerate() {
         const balanceValue = document.getElementById('creditBalanceValue');
         if (balanceValue) balanceValue.textContent = String(json.wallet_balance) + ' credits';
       }
-      addMsg(json.preview_only ? 'Watermarked preview generated. Add wallet credits to unlock a clean document, copying, and PDF export.' : (json.reply || 'Document updated!'), 'ai');
+      if (json.data && typeof json.data === 'object') {
+        if (state.tool === 'resume') { state.resume = { ...state.resume, ...json.data }; renderResume(state.resume); }
+        else if (state.tool === 'portfolio') { state.portfolio = { ...state.portfolio, ...json.data }; renderPortfolio(state.portfolio); }
+        else if (state.tool === 'cover_letter') renderLetter(json.data.full_letter || json.data.letter_text || '', json.data.subject || '');
+        else if (state.tool === 'org_letter') renderOrgLetter(json.data.full_letter || json.data.letter_text || '', json.data.subject || '');
+      }
+      clearLiveDraftStage();
       showQualityNotes(json.data);
-      if (state.tool === 'resume') { state.resume = { ...state.resume, ...json.data }; renderResume(state.resume); }
-      else if (state.tool === 'portfolio') { state.portfolio = { ...state.portfolio, ...json.data }; renderPortfolio(state.portfolio); }
-      else if (state.tool === 'cover_letter') renderLetter(json.data.full_letter || json.data.letter_text || '', json.data.subject || '');
-      else if (state.tool === 'org_letter') renderOrgLetter(json.data.full_letter || json.data.letter_text || '', json.data.subject || '');
+      addMsg(json.preview_only ? 'Your watermarked review document is ready. Add wallet credits to unlock a clean document, copying and PDF export.' : (json.reply || 'Your final document is ready in the workspace.'), 'ai');
       showGeneratedDocumentOnMobile();
+      scheduleWorkspaceSave();
       closeDocumentChat(true);
       documentChatHistory = [];
       if (approval) approval.hidden = true;
     } else {
       addMsg(json.error || 'Something went wrong. Please try again.', 'ai');
       if (json.requires_topup || res.status === 402) toggleWalletPalette();
+      if (liveDraftData) {
+        if (state.tool === 'resume') renderResume(state.resume, true);
+        else if (state.tool === 'portfolio') renderPortfolio(state.portfolio, true);
+      }
     }
   } catch (error) {
     removeSpinner();
-    addMsg('Network error. Please check your connection and try again.', 'ai');
+    addMsg('The final document could not be completed just now. Your working draft is still here. Please try again.', 'ai');
+    if (liveDraftData) {
+      if (state.tool === 'resume') renderResume(state.resume, true);
+      else if (state.tool === 'portfolio') renderPortfolio(state.portfolio, true);
+    }
   } finally {
     approveBtn.disabled = false;
-    approveBtn.textContent = 'Approve goal & generate';
+    approveBtn.textContent = originalLabel;
     if (sendBtn) sendBtn.disabled = false;
     if (approval) approval.removeAttribute('aria-busy');
   }
@@ -4162,8 +4194,52 @@ async function generateOrgLetter() {
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function escapeHtml(s) { return esc(s); }
 
-function renderResume(d) {
-  if (!d || !d.name) return;
+let liveDraftActive = false;
+let liveDraftData = null;
+function renderLiveDocumentDraft(draft) {
+  if (!draft || typeof draft !== 'object') return;
+  liveDraftData = JSON.parse(JSON.stringify(draft));
+  liveDraftActive = true;
+  const banner = document.getElementById('liveDraftBanner');
+  if (banner) banner.hidden = false;
+  const sheet = document.getElementById('docSheet');
+  if (sheet) sheet.dataset.documentStage = 'working-draft';
+  if (state.tool === 'resume') {
+    const data = {...draft};
+    if (!data.name) data.name = 'Name to be added';
+    state.resume = {...state.resume, ...data};
+    renderResume(state.resume, true);
+  } else if (state.tool === 'portfolio') {
+    const data = {...draft};
+    if (!data.name) data.name = 'Name to be added';
+    state.portfolio = {...state.portfolio, ...data};
+    renderPortfolio(state.portfolio, true);
+  } else if (state.tool === 'cover_letter' || state.tool === 'org_letter') {
+    const content = draft.full_letter || draft.letter_text || '';
+    if (content) {
+      applyDocumentStyle();
+      const subject = draft.subject || '';
+      if (sheet) sheet.innerHTML = '<div class="live-draft-label">WORKING DRAFT · REVIEW AND EDIT WITH AI</div><div class="letter-sheet">' + (subject ? '<div class="letter-subject-line">' + esc(subject) + '</div>' : '') + '<pre>' + esc(content) + '</pre></div>';
+    }
+  }
+  const notes = Array.isArray(draft.quality_notes) ? draft.quality_notes.filter(x => typeof x === 'string' && x.trim()) : [];
+  if (notes.length) {
+    const note = document.createElement('p');
+    note.className = 'live-draft-notes';
+    note.textContent = 'Still to verify: ' + notes.slice(0, 4).join(' · ');
+    sheet?.appendChild(note);
+  }
+  scheduleWorkspaceSave();
+}
+function clearLiveDraftStage() {
+  liveDraftActive = false; liveDraftData = null;
+  const banner = document.getElementById('liveDraftBanner');
+  if (banner) banner.hidden = true;
+  const sheet = document.getElementById('docSheet');
+  if (sheet) delete sheet.dataset.documentStage;
+}
+function renderResume(d, allowPartialDraft = false) {
+  if (!d || (!d.name && !allowPartialDraft)) return;
   applyDocumentStyle();
   const premiumModern = state.template === 'premium-aurora' || state.template === 'premium-creative';
   const layout = state.subType !== 'resume' ? (premiumModern ? 'modern' : 'classic')
@@ -4231,8 +4307,8 @@ function renderMinimal(d) {
   document.getElementById('docSheet').innerHTML = `<div class="tpl-minimal"><div class="min-head"><h1>${esc(d.name)}</h1><div class="min-contact">${contact}</div></div>${d.summary?`<p class="min-summary">${esc(d.summary)}</p>`:''}${skillsHtml?`<div class="min-section"><div class="min-section-title">Core Skills</div><div class="min-skills">${skillsHtml}</div></div>`:''}${expHtml?`<div class="min-section"><div class="min-section-title">Experience</div>${expHtml}</div>`:''}${eduHtml?`<div class="min-section"><div class="min-section-title">Education</div>${eduHtml}</div>`:''}${projectHtml?`<div class="min-section"><div class="min-section-title">Projects</div>${projectHtml}</div>`:''}${achievementHtml?`<div class="min-section"><div class="min-section-title">Achievements</div><ul>${achievementHtml}</ul></div>`:''}${langHtml?`<div class="min-section"><div class="min-section-title">Languages</div><div class="min-skills">${langHtml}</div></div>`:''}${(d.certifications||[]).length?`<div class="min-section"><div class="min-section-title">Certifications & Training</div><p>${(d.certifications||[]).map(esc).join(', ')}</p></div>`:''}${(d.interests||[]).length?`<div class="min-section"><div class="min-section-title">Professional Interests</div><p>${(d.interests||[]).map(esc).join(', ')}</p></div>`:''}${refereeHtml?`<div class="min-section"><div class="min-section-title">Referees</div>${refereeHtml}</div>`:''}</div>`;
 }
 
-function renderPortfolio(d) {
-  if (!d || !d.name) return;
+function renderPortfolio(d, allowPartialDraft = false) {
+  if (!d || (!d.name && !allowPartialDraft)) return;
   applyDocumentStyle();
   const contacts = [d.contact?.email?`<span class="pf-contact-chip">✉ ${esc(d.contact.email)}</span>`:'',d.contact?.github?`<span class="pf-contact-chip">⌥ ${esc(d.contact.github)}</span>`:'',d.contact?.linkedin?`<span class="pf-contact-chip">🔗 ${esc(d.contact.linkedin)}</span>`:''].filter(Boolean).join('');
   const skillsHtml = (d.skills||[]).map(s=>`<span class="pf-skill"><span class="pf-skill-dot"></span>${esc(s.name||s)}</span>`).join('');
