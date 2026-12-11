@@ -3339,6 +3339,7 @@ let documentChatHistory = [];
 let workspaceReady = false;
 let workspaceSaveTimer = null;
 let workspaceCloudEnabled = false;
+let workspaceCloudReady = false;
 let workspaceStorageKey = 'doccraft.workspace.v1:guest';
 let workspaceSaveInFlight = false;
 let workspacePendingSnapshot = null;
@@ -3356,14 +3357,14 @@ function workspaceSnapshot() {
     if (el.type === 'checkbox' || el.type === 'radio') fields[el.id] = { type: el.type, checked: el.checked, value: el.value };
     else fields[el.id] = { type: el.tagName.toLowerCase(), value: el.value };
   });
-  return { version: 1, savedAt: Date.now(), label: workspaceTabs.find(tab => tab.key === activeWorkspaceKey)?.label || 'Workspace', state: JSON.parse(JSON.stringify(state)), fields,
+  return { version: 1, savedAt: Date.now(), workspaceKey: activeWorkspaceKey, label: workspaceTabs.find(tab => tab.key === activeWorkspaceKey)?.label || 'Workspace', state: JSON.parse(JSON.stringify(state)), fields,
     chat: documentChatHistory.slice(-80), guidedQuestionCount };
 }
 function writeWorkspaceLocal(snapshot) {
   try { const key = snapshot.workspaceKey || activeWorkspaceKey; localStorage.setItem(workspaceStorageKey + ':' + key, JSON.stringify(snapshot)); } catch (error) { console.warn('Local workspace save unavailable', error); }
 }
 async function syncWorkspaceCloud(snapshot) {
-  if (!workspaceCloudEnabled) return;
+  if (!workspaceCloudEnabled || !workspaceCloudReady) return;
   if (workspaceSaveInFlight) { workspacePendingSnapshot = snapshot; return; }
   workspaceSaveInFlight = true;
   try {
@@ -3465,12 +3466,12 @@ async function initialiseWorkspaceRecovery() {
   activeWorkspaceKey = localStorage.getItem(tabsKey + ':active') || workspaceTabs[0]?.key || 'primary';
   if (!workspaceTabs.some(tab => tab.key === activeWorkspaceKey)) activeWorkspaceKey = workspaceTabs[0]?.key || 'primary';
   renderWorkspaceTabs();
-  try { localSnapshot = JSON.parse(localStorage.getItem(workspaceStorageKey) || 'null'); } catch (_) {}
+  try { localSnapshot = JSON.parse(localStorage.getItem(workspaceStorageKey + ':' + activeWorkspaceKey) || 'null'); } catch (_) {}
   if (workspaceCloudEnabled) {
     try {
       const response = await fetch('/api/workspace?key=' + encodeURIComponent(activeWorkspaceKey), { credentials: 'same-origin' });
       const result = await response.json();
-      if (response.ok && result.workspace) cloudSnapshot = result.workspace;
+      if (response.ok) { workspaceCloudReady = true; if (result.workspace) cloudSnapshot = result.workspace; }
     } catch (_) {}
   }
   const localTime = Number(localSnapshot?.savedAt || 0), cloudTime = Number(cloudSnapshot?.savedAt || 0);
