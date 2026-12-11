@@ -2159,11 +2159,11 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
   <div id="documentStudioHome">
   <section class="hero">
     <div class="hero-left">
-      <div class="hero-badge">DOCUMENT STUDIO <span aria-hidden="true">·</span> PROFESSIONAL CREATION</div>
-      <h1 class="hero-title" id="doccraftLivingHeadline" aria-label="Your documents, professionally crafted"><span class="hero-line" id="doccraftHeadlineLead">Your documents,</span><br><span class="grad hero-line hero-line-accent" id="doccraftHeadlineAccent" aria-live="polite">professionally crafted.</span><span class="hero-caret" aria-hidden="true"></span></h1>
-      <p class="hero-sub" id="doccraftLivingSub">Create, refine and export professional resumes, CVs, cover letters, portfolios and formal documents with intelligent assistance.</p>
+      <div class="hero-badge"><span aria-hidden="true">✦</span> YOUR PROFESSIONAL DOCUMENT STUDIO</div>
+      <h1 class="hero-title" id="doccraftLivingHeadline" aria-label="Create documents that move you forward"><span class="hero-line" id="doccraftHeadlineLead">Make your next</span><br><span class="grad hero-line hero-line-accent" id="doccraftHeadlineAccent">move with confidence.</span></h1>
+      <p class="hero-sub" id="doccraftLivingSub">Create a strong CV, resume, cover letter or portfolio. Work with DocCraft AI one clear step at a time, review your draft, then export when it is ready.</p>
       <div class="hero-btns">
-        <button class="btn btn-primary" onclick="openTool('resume')">Start Building →</button>
+        <button class="btn btn-primary" onclick="openTool('resume')">Create a document →</button>
         <button class="btn btn-ghost" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Explore Tools</button>
       </div>
       <div class="hero-stats">
@@ -2190,8 +2190,8 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
   </section>
 
   <section class="tools-section" id="tools">
-    <div class="section-label">All Tools</div>
-    <div class="section-title">Everything You Need to Succeed</div>
+    <div class="section-label">START WITH A GOAL</div>
+    <div class="section-title">What would you like to create?</div>
     <div class="tools-grid">
       <div class="tool-card tc-blue" onclick="openTool('resume')">
         <div class="tool-icon">📄</div>
@@ -2374,7 +2374,7 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
         <div class="messages" id="messages" aria-live="polite">
           <div class="msg ai-msg">
             <div class="msg-avatar">AI</div>
-            <div class="msg-bubble" id="welcomeMsg">Let's shape this together. Share what you already know, choose from a few quick options, or skip anything you're unsure about. We'll only ask for details that genuinely help.</div>
+            <div class="msg-bubble" id="welcomeMsg">I’m DocCraft AI. Tell me what you’re creating and what information you already have. I’ll organise it, ask one useful question at a time, and build a working draft you can review before final generation. Rough notes are welcome—you can skip details you don’t know.</div>
           </div>
         </div>
         <div class="chat-input-area">
@@ -2392,14 +2392,14 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
       <div class="tab-pane" id="pane-form">
         <div class="form-scroll" id="formContent"></div>
       </div>
-      <button class="care-invite" id="careOpen" type="button" aria-haspopup="dialog" aria-controls="carePopup"><span class="care-invite-icon">✦</span><span><strong>Need more help?</strong><small>Open helpful AI assistance without leaving your document.</small></span><span class="care-invite-arrow">↗</span></button>
+      <button class="care-invite" id="careOpen" type="button" aria-haspopup="dialog" aria-controls="carePopup"><span class="care-invite-icon">✦</span><span><strong>DocCraft Care · AI assistance</strong><small>Ask a question, organise an idea, or get practical help while you work.</small></span><span class="care-invite-arrow">↗</span></button>
 
     </div>
 
     <div class="care-popup-backdrop" id="carePopupBackdrop" hidden>
       <section class="care-popup" id="carePopup" role="dialog" aria-modal="true" aria-labelledby="carePopupTitle">
         <header class="care-popup-head"><div class="care-popup-brand"><span class="care-popup-mark">✦</span><div><div class="care-popup-title" id="carePopupTitle">Need a little more help?</div><div class="care-popup-subtitle">DocCraft Care · thoughtful, practical AI support</div></div></div><div class="care-popup-actions"><button type="button" id="careMinimize" aria-label="Minimize assistant">−</button><button type="button" id="careClose" aria-label="Close assistant">×</button></div></header>
-        <div class="care-popup-messages" id="carePopupMessages" aria-live="polite"><div class="care-popup-message assistant"><span class="care-popup-avatar">DC</span><div class="care-popup-bubble">Welcome. Tell me what you need help with, including anything that does not fit the document fields. I can help you think it through and find a useful next step.</div></div></div>
+        <div class="care-popup-messages" id="carePopupMessages" aria-live="polite"><div class="care-popup-message assistant"><span class="care-popup-avatar">DC</span><div class="care-popup-bubble">Welcome to DocCraft Care. Ask about your document, share an idea, or explain what is unclear. I’ll help you work through it with practical steps—without changing your document unless you ask.</div></div></div>
         <div class="care-popup-quick"><button type="button" data-care-prompt="I have information that does not fit any of the document fields. Help me decide where it belongs.">Something doesn't fit</button><button type="button" data-care-prompt="I'm not sure which document type I need. Help me choose.">Choose a document</button><button type="button" data-care-prompt="I have an idea and want help developing it.">Explore an idea</button></div>
         <form class="care-popup-composer" id="carePopupForm"><textarea id="carePopupInput" maxlength="5000" rows="3" aria-label="Message DocCraft Care" placeholder="What would you like help with?"></textarea><div class="care-popup-attachment" id="carePopupAttachment" hidden></div><div class="care-popup-tools" aria-label="Message tools"><button type="button" id="careUploadBtn">＋ Upload file</button><input class="care-popup-file" id="carePopupFile" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json"><button type="button" id="carePasteBtn">▤ Paste</button><button type="button" id="careCopyBtn">▢ Copy reply</button><button type="button" id="careShareBtn">↗ Share</button></div><div class="care-popup-compose-row"><span>No wallet charge for this chat</span><button type="submit" id="carePopupSend">Send</button></div><div class="care-popup-note">AI assistant; may make mistakes. Share only relevant details—never passwords, payment details, one-time codes or API keys.</div></form>
       </section>
