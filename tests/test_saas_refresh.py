@@ -93,3 +93,23 @@ def test_opening_the_current_saved_workspace_restores_cloud_copy_without_fake_ta
     assert "fetch('/api/workspace?key='" in opener
     assert "restoreWorkspaceSnapshot(snapshot)" in opener
     assert "__reload__" not in opener
+
+
+def test_my_work_is_inside_more_menu_without_a_duplicate_navigation_tab():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="myWorkTrigger"' not in html
+    assert 'id="savedWorkspacesDialog"' not in html
+    assert 'id="workspaceNavMenu"' in html
+    assert '<h3>My Work</h3>' in html
+    assert 'id="savedWorkspacesList"' in html
+    assert 'id="savedWorkspacesSearch"' in html
+
+
+def test_saved_workspaces_can_be_renamed_and_deleted_from_more():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert "renameSavedWorkspace(item.key,item.label)" in html
+    assert "deleteSavedWorkspace(item.key,item.label)" in html
+    assert "method:'PUT'" in html
+    assert "method:'DELETE'" in html
+    assert "workspaceTabs=workspaceTabs.filter(tab=>tab.key!==key)" in html
+    assert "if (!menu.hidden) openSavedWorkspaces()" in html
