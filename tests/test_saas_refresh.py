@@ -51,3 +51,17 @@ def test_existing_premium_gallery_and_photo_workflow_remain_loaded():
     assert "premium-ats" in js
     assert "premiumProfilePhoto" in js
     assert "setTemplate(btn.dataset.template,picker)" in js
+
+
+def test_review_and_edit_navigation_never_consumes_wallet_credits():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    start = html.index("function setMobileWorkspace(view)")
+    end = html.index("let previewVisible", start)
+    navigation = html[start:end]
+    assert "authorizeDocumentAction" not in navigation
+    assert "scheduleWorkspaceSave()" in navigation
+    toggle_start = html.index("function toggleMobilePreview()")
+    toggle_end = html.index("// Progressive Web App installation support", toggle_start)
+    toggle = html[toggle_start:toggle_end]
+    assert "authorizeDocumentAction" not in toggle
+    assert "previewVisible = !previewVisible" in toggle

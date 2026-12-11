@@ -4477,29 +4477,25 @@ function showGeneratedDocumentOnMobile() {
   });
 }
 
-async function setMobileWorkspace(view) {
+function setMobileWorkspace(view) {
   const layout = document.querySelector('.app-layout');
   if (!layout) return;
   const nextView = view === 'preview' ? 'preview' : 'edit';
-  const currentView = layout.dataset.mobileView || 'edit';
-  if (nextView === currentView) return;
-  if (nextView === 'preview' && window.matchMedia('(max-width: 768px)').matches) {
-    if (!(await authorizeDocumentAction('preview'))) return;
-  }
   layout.dataset.mobileView = nextView;
   document.querySelectorAll('.mobile-workspace-switch [data-view]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.view === nextView));
   });
+  scheduleWorkspaceSave();
 }
 
 let previewVisible = true;
-async function toggleMobilePreview() {
+function toggleMobilePreview() {
   const right = document.querySelector('.right-panel');
-  const nextVisible = !previewVisible;
-  if (nextVisible && !(await authorizeDocumentAction('preview'))) return;
-  previewVisible = nextVisible;
+  if (!right) return;
+  previewVisible = !previewVisible;
   right.style.display = previewVisible ? '' : 'none';
-  document.getElementById('mobilePreviewBtn').textContent = previewVisible ? '👁' : '📝';
+  const button = document.getElementById('mobilePreviewBtn');
+  if (button) button.textContent = previewVisible ? '👁' : '📝';
 }
 
 
