@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from billing_routes import billing_bp
 from auth_routes import auth_bp, authenticated_user
 from care_routes import care_bp
+from workspace_routes import workspace_bp
 from config import config
 from extensions import db, migrate
 
@@ -116,6 +117,7 @@ def create_app(test_config=None):
     app.register_blueprint(billing_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(care_bp)
+    app.register_blueprint(workspace_bp)
 
     # One-time safe bootstrap for a newly provisioned database. SQLAlchemy's
     # create_all() creates missing tables without dropping existing tables.
@@ -219,6 +221,7 @@ def create_app(test_config=None):
             or path in {"/api/payments/checkout", "/api/payments/verify", "/api/generate", "/api/document-tips/extract"}
             or path.startswith("/api/profile")
             or path.startswith("/auth/google")
+            or path == "/api/workspace"
         )
         if request.method == "POST" and path != "/api/payments/webhook":
             fetch_site = request.headers.get("Sec-Fetch-Site", "").lower()

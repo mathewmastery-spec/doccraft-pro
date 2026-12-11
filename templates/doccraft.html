@@ -1016,6 +1016,16 @@ body{
   #pane-chat .chat-input-area .send-btn{grid-column:2;grid-row:2;width:auto!important;min-width:86px!important;min-height:42px!important}
 }
 
+
+.workspace-recovery-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;margin:0 0 10px;border:1px solid rgba(99,102,241,.22);border-radius:10px;background:rgba(99,102,241,.07);color:var(--text2);font-size:11px}
+.workspace-recovery-strip span:first-child{font-weight:700;color:var(--green)}
+.guided-reply-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:12px 0}
+.guided-field{display:flex;flex-direction:column;gap:6px;color:var(--text2);font-size:12px;font-weight:600}
+.guided-field input,.guided-field textarea,.guided-field select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:13px}
+.guided-field input:focus,.guided-field textarea:focus,.guided-field select:focus{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:600px){.workspace-recovery-strip{font-size:10px}.guided-reply-fields{grid-template-columns:1fr}}
+
+.workspace-recovery-strip{flex-wrap:wrap}.workspace-tabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.workspace-tab{border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text2);padding:5px 8px;font:inherit;font-size:10px;cursor:pointer}.workspace-tab.active{border-color:var(--accent);background:rgba(99,102,241,.15);color:var(--text)}.workspace-tab-add{color:var(--green);font-weight:700}
 </style>
 
 <!-- DocCraft Pro visual refresh: presentation-only overrides; application markup and logic remain unchanged. -->
@@ -2159,6 +2169,7 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
     <div class="left-panel">
       <div class="panel-top">
         <div class="career-session-banner" id="careerSessionBanner" hidden><span><b>Mode B · Career Launch</b><small id="careerSessionHint">Opportunity context is attached to this session.</small></span><button type="button" onclick="returnToCareerLaunch()">← Back to Career Launch</button></div>
+        <div class="workspace-recovery-strip"><span id="workspaceSaveStatus" role="status">Restoring your workspace…</span><div id="workspaceTabs" class="workspace-tabs" aria-label="Open workspaces"></div></div>
         <div class="panel-top-row">
           <div class="panel-title" id="panelTitle">Resume Builder</div>
           <button class="back-btn" onclick="returnToWorkspaceHome()">← Home</button>
@@ -3323,7 +3334,158 @@ function collectOrgData() {
   return { ...base, ...(extra[t] || {}) };
 }
 
+
 let documentChatHistory = [];
+let workspaceReady = false;
+let workspaceSaveTimer = null;
+let workspaceCloudEnabled = false;
+let workspaceCloudReady = false;
+let workspaceStorageKey = 'doccraft.workspace.v1:guest';
+let workspaceSaveInFlight = false;
+let workspacePendingSnapshot = null;
+let workspaceTabs = [{ key: 'primary', label: 'Workspace 1' }];
+let activeWorkspaceKey = 'primary';
+function workspaceHash(value) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) { hash ^= value.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  return (hash >>> 0).toString(36);
+}
+function workspaceSnapshot() {
+  const fields = {};
+  document.querySelectorAll('#appScreen input, #appScreen textarea, #appScreen select').forEach(el => {
+    if (!el.id || el.type === 'file' || el.type === 'password' || el.type === 'hidden' || el.closest('#billingPanel')) return;
+    if (el.type === 'checkbox' || el.type === 'radio') fields[el.id] = { type: el.type, checked: el.checked, value: el.value };
+    else fields[el.id] = { type: el.tagName.toLowerCase(), value: el.value };
+  });
+  return { version: 1, savedAt: Date.now(), workspaceKey: activeWorkspaceKey, label: workspaceTabs.find(tab => tab.key === activeWorkspaceKey)?.label || 'Workspace', state: JSON.parse(JSON.stringify(state)), fields,
+    chat: documentChatHistory.slice(-80), guidedQuestionCount };
+}
+function writeWorkspaceLocal(snapshot) {
+  try { const key = snapshot.workspaceKey || activeWorkspaceKey; localStorage.setItem(workspaceStorageKey + ':' + key, JSON.stringify(snapshot)); } catch (error) { console.warn('Local workspace save unavailable', error); }
+}
+async function syncWorkspaceCloud(snapshot) {
+  if (!workspaceCloudEnabled || !workspaceCloudReady) return;
+  if (workspaceSaveInFlight) { workspacePendingSnapshot = snapshot; return; }
+  workspaceSaveInFlight = true;
+  try {
+    const response = await fetch('/api/workspace', { method: 'PUT', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: snapshot.workspaceKey || activeWorkspaceKey, workspace: snapshot }) });
+    if (response.status === 409) {
+      const result = await response.json();
+      if (result.workspace && Number(result.workspace.savedAt || 0) >= Number(snapshot.savedAt || 0)) {
+        writeWorkspaceLocal(result.workspace);
+        showToast('A newer saved version exists. Reload the workspace to use it.');
+      }
+      return;
+    }
+    if (!response.ok) throw new Error('Cloud save failed');
+    const status = document.getElementById('workspaceSaveStatus');
+    if (status) status.textContent = 'Saved to your account';
+  } catch (_) {
+    const status = document.getElementById('workspaceSaveStatus');
+    if (status) status.textContent = 'Saved on this device · cloud sync will retry';
+  } finally {
+    workspaceSaveInFlight = false;
+    if (workspacePendingSnapshot) { const pending = workspacePendingSnapshot; workspacePendingSnapshot = null; syncWorkspaceCloud(pending); }
+  }
+}
+function scheduleWorkspaceSave() {
+  if (!workspaceReady) return;
+  clearTimeout(workspaceSaveTimer);
+  const snapshot = workspaceSnapshot();
+  writeWorkspaceLocal(snapshot);
+  snapshot.workspaceKey = activeWorkspaceKey;
+  const status = document.getElementById('workspaceSaveStatus');
+  if (status) status.textContent = 'Saving…';
+  workspaceSaveTimer = setTimeout(() => syncWorkspaceCloud(snapshot), 900);
+}
+function persistWorkspaceTabs() { try { localStorage.setItem(workspaceStorageKey + ':tabs', JSON.stringify(workspaceTabs)); localStorage.setItem(workspaceStorageKey + ':tabs:active', activeWorkspaceKey); } catch (_) {} }
+function renderWorkspaceTabs() {
+  const host = document.getElementById('workspaceTabs'); if (!host) return;
+  host.innerHTML = '';
+  workspaceTabs.forEach(tab => { const button = document.createElement('button'); button.type = 'button'; button.className = 'workspace-tab' + (tab.key === activeWorkspaceKey ? ' active' : ''); button.textContent = tab.label; button.addEventListener('click', () => switchWorkspaceTab(tab.key)); host.appendChild(button); });
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'workspace-tab workspace-tab-add'; add.textContent = '+ New'; add.addEventListener('click', createWorkspaceTab); host.appendChild(add);
+}
+async function switchWorkspaceTab(key) {
+  if (key === activeWorkspaceKey) return;
+  const old = workspaceSnapshot(); old.workspaceKey = activeWorkspaceKey; writeWorkspaceLocal(old); await syncWorkspaceCloud(old);
+  activeWorkspaceKey = key; persistWorkspaceTabs(); renderWorkspaceTabs();
+  let snapshot = null;
+  try { snapshot = JSON.parse(localStorage.getItem(workspaceStorageKey + ':' + key) || 'null'); } catch (_) {}
+  if (workspaceCloudEnabled) { try { const response = await fetch('/api/workspace?key=' + encodeURIComponent(key), {credentials:'same-origin'}); const data = await response.json(); if (response.ok && data.workspace && Number(data.workspace.savedAt || 0) > Number(snapshot?.savedAt || 0)) snapshot = data.workspace; } catch (_) {} }
+  if (snapshot) restoreWorkspaceSnapshot(snapshot); else { documentChatHistory = []; guidedQuestionCount = 0; const messages = document.getElementById('messages'); if (messages) messages.innerHTML = ''; openTool('resume'); }
+  scheduleWorkspaceSave();
+}
+function createWorkspaceTab() {
+  if (workspaceTabs.length >= 12) { showToast('You can keep up to 12 workspace tabs open.'); return; }
+  const key = 'work' + Date.now().toString(36);
+  const tab = {key, label:'Document ' + (workspaceTabs.length + 1)};
+  workspaceTabs.push(tab); activeWorkspaceKey = key; persistWorkspaceTabs(); renderWorkspaceTabs();
+  Object.assign(state, {tool:'resume',subType:'resume',clType:'job',orgType:'job_application',template:'classic',resume:{},portfolio:{},letter:'',orgLetter:'',workspaceMode:'documents',careerLaunchActive:false,careerLaunchBrief:null});
+  documentChatHistory = []; guidedQuestionCount = 0;
+  document.querySelectorAll('#appScreen input, #appScreen textarea, #appScreen select').forEach(el => { if (el.type === 'file' || el.type === 'password' || el.type === 'hidden' || el.closest('#billingPanel')) return; if (el.type === 'checkbox' || el.type === 'radio') el.checked = false; else el.value = ''; });
+  const messages = document.getElementById('messages'); if (messages) messages.innerHTML = '';
+  openTool('resume');
+  const snapshot = workspaceSnapshot(); snapshot.workspaceKey = key; writeWorkspaceLocal(snapshot); syncWorkspaceCloud(snapshot);
+}
+function restoreWorkspaceSnapshot(snapshot) {
+  if (!snapshot || snapshot.version !== 1 || !snapshot.state) return;
+  Object.assign(state, snapshot.state);
+  if (state.tool) openTool(state.tool, !!state.careerLaunchActive);
+  Object.entries(snapshot.fields || {}).forEach(([id, saved]) => {
+    const el = document.getElementById(id);
+    if (!el || !saved || el.type === 'file' || el.type === 'password') return;
+    if (saved.type === 'checkbox' || saved.type === 'radio') el.checked = !!saved.checked;
+    else if ('value' in saved) el.value = saved.value;
+  });
+  documentChatHistory = Array.isArray(snapshot.chat) ? snapshot.chat.slice(-80) : [];
+  guidedQuestionCount = Number(snapshot.guidedQuestionCount || 0);
+  const messages = document.getElementById('messages');
+  if (messages) {
+    messages.innerHTML = '';
+    documentChatHistory.forEach(item => {
+      if (item && (item.role === 'user' || item.role === 'assistant') && typeof item.content === 'string')
+        addMsg(item.content, item.role === 'user' ? 'user' : 'ai');
+    });
+  }
+}
+async function initialiseWorkspaceRecovery() {
+  let email = '';
+  try {
+    const response = await fetch('/api/auth/session', { credentials: 'same-origin' });
+    const sessionData = await response.json();
+    if (sessionData.authenticated && sessionData.user?.email) {
+      email = String(sessionData.user.email).toLowerCase();
+      workspaceCloudEnabled = true;
+    }
+  } catch (_) {}
+  if (email) workspaceStorageKey = 'doccraft.workspace.v1:' + workspaceHash(email);
+  let localSnapshot = null, cloudSnapshot = null;
+  const tabsKey = workspaceStorageKey + ':tabs';
+  try { const savedTabs = JSON.parse(localStorage.getItem(tabsKey) || 'null'); if (Array.isArray(savedTabs) && savedTabs.length) workspaceTabs = savedTabs.filter(t => t && /^[A-Za-z0-9_-]{1,80}$/.test(t.key)).slice(0,12); } catch (_) {}
+  if (workspaceCloudEnabled) { try { const listResponse = await fetch('/api/workspaces', { credentials: 'same-origin' }); const listData = await listResponse.json(); if (listResponse.ok && Array.isArray(listData.workspaces)) { listData.workspaces.forEach(item => { if (!workspaceTabs.some(tab => tab.key === item.key) && workspaceTabs.length < 12) workspaceTabs.push({key:item.key,label:item.label || item.key}); }); } } catch (_) {} }
+  activeWorkspaceKey = localStorage.getItem(tabsKey + ':active') || workspaceTabs[0]?.key || 'primary';
+  if (!workspaceTabs.some(tab => tab.key === activeWorkspaceKey)) activeWorkspaceKey = workspaceTabs[0]?.key || 'primary';
+  renderWorkspaceTabs();
+  try { localSnapshot = JSON.parse(localStorage.getItem(workspaceStorageKey + ':' + activeWorkspaceKey) || 'null'); } catch (_) {}
+  if (workspaceCloudEnabled) {
+    try {
+      const response = await fetch('/api/workspace?key=' + encodeURIComponent(activeWorkspaceKey), { credentials: 'same-origin' });
+      const result = await response.json();
+      if (response.ok) { workspaceCloudReady = true; if (result.workspace) cloudSnapshot = result.workspace; }
+    } catch (_) {}
+  }
+  const localTime = Number(localSnapshot?.savedAt || 0), cloudTime = Number(cloudSnapshot?.savedAt || 0);
+  const chosen = cloudTime > localTime ? cloudSnapshot : (localSnapshot || cloudSnapshot);
+  if (chosen) { restoreWorkspaceSnapshot(chosen); writeWorkspaceLocal(chosen); }
+  workspaceReady = true;
+  scheduleWorkspaceSave();
+}
+document.addEventListener('input', event => { if (event.target?.closest('#appScreen')) scheduleWorkspaceSave(); });
+document.addEventListener('change', event => { if (event.target?.closest('#appScreen')) scheduleWorkspaceSave(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && workspaceReady) { const snap = workspaceSnapshot(); writeWorkspaceLocal(snap); syncWorkspaceCloud(snap); } });
+window.addEventListener('pagehide', () => { if (workspaceReady) { const snap = workspaceSnapshot(); writeWorkspaceLocal(snap); syncWorkspaceCloud(snap); } });
+
 
 function currentChatDocumentType() {
   const map = { resume: state.subType, cover_letter: 'cover_letter', portfolio: 'portfolio', org_letter: 'org_letter' };
@@ -3332,6 +3494,7 @@ function currentChatDocumentType() {
 
 let guidedQuestionCount = 0;
 function renderGuidedReply(options, ready) {
+  const fields = arguments[2];
   const messages = document.getElementById('messages');
   if (!messages) return;
   guidedQuestionCount += 1;
@@ -3349,6 +3512,46 @@ function renderGuidedReply(options, ready) {
   count.textContent = ready ? 'Ready for your review' : 'Step ' + guidedQuestionCount;
   top.append(label, count);
   card.appendChild(top);
+  if (Array.isArray(fields) && fields.length) {
+    const form = document.createElement('form');
+    form.className = 'guided-reply-fields';
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const answers = {};
+      form.querySelectorAll('[data-guided-field]').forEach(control => {
+        answers[control.dataset.guidedField] = control.type === 'checkbox' ? control.checked : control.value;
+      });
+      const summary = Object.entries(answers).filter(([, value]) => value !== '' && value !== false).map(([key, value]) => key + ': ' + value).join('\n');
+      if (summary) sendMessage('Here are my answers. Please add them to the brief and continue without repeating answered questions:\n' + summary);
+    });
+    fields.slice(0, 8).forEach(field => {
+      if (!field || typeof field.label !== 'string') return;
+      const wrap = document.createElement('label');
+      wrap.className = 'guided-field';
+      const caption = document.createElement('span');
+      caption.textContent = field.label + (field.required ? ' · required' : ' · optional');
+      wrap.appendChild(caption);
+      let control;
+      if (field.type === 'textarea') { control = document.createElement('textarea'); control.rows = 3; }
+      else if (field.type === 'select' || field.type === 'radio' || field.type === 'checkbox') {
+        control = document.createElement('select');
+        const blank = document.createElement('option'); blank.value = ''; blank.textContent = 'Choose an option'; control.appendChild(blank);
+        (Array.isArray(field.options) ? field.options : []).forEach(option => {
+          const item = document.createElement('option'); item.value = option; item.textContent = option; control.appendChild(item);
+        });
+      } else control = document.createElement('input');
+      control.dataset.guidedField = String(field.id || 'answer');
+      control.name = control.dataset.guidedField;
+      control.placeholder = String(field.placeholder || '');
+      if (field.required) control.required = true;
+      wrap.appendChild(control);
+      form.appendChild(wrap);
+    });
+    const submit = document.createElement('button');
+    submit.type = 'submit'; submit.className = 'guided-reply-option'; submit.textContent = 'Use these answers';
+    form.appendChild(submit);
+    card.appendChild(form);
+  }
   const row = document.createElement('div');
   row.className = 'guided-reply-options';
   (Array.isArray(options) ? options : []).slice(0, 4).forEach(option => {
@@ -3392,6 +3595,7 @@ async function sendMessage(selectedAnswer) {
   if (approval) approval.hidden = true;
   btn.disabled = true;
   documentChatHistory.push({ role: 'user', content: msg });
+  scheduleWorkspaceSave();
   addSpinner('Thinking…');
   try {
     const conversationGuide = 'Guide the user through a friendly, concise document setup. Ask only one important question at a time, prefer 2–4 selectable answer options, skip anything already answered, and do not prolong the flow. Accept rough notes. When there is enough information for a useful truthful draft, return structured JSON with message, options and ready_to_generate. Never invent facts.\n\n';
@@ -3413,8 +3617,9 @@ async function sendMessage(selectedAnswer) {
     if (!res.ok || !json.success) throw new Error(json.error || 'The AI assistant is temporarily unavailable. Please try again.');
     const reply = String(json.reply || 'I could not prepare a reply. Please try again.');
     documentChatHistory.push({ role: 'assistant', content: reply });
+    scheduleWorkspaceSave();
     addMsg(reply, 'ai');
-    if (json.guided) renderGuidedReply(json.options, json.ready_to_generate);
+    if (json.guided) renderGuidedReply(json.options, json.ready_to_generate, json.fields);
     if (approval) approval.hidden = json.ready_to_generate !== true;
   } catch (error) {
     removeSpinner();
@@ -4786,6 +4991,8 @@ async function logoutDocCraft(){
 })();
 </script>
 <script src="/static/premium_templates.js?v=1" defer></script>
-<script src="/static/premium_design_assistant.js?v=1" defer></script>
+<script src="/static/premium_design_assistant.js?v=1" defer>
+</script>
+<script>initialiseWorkspaceRecovery();</script>
 </body>
 </html>
