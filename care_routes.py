@@ -266,9 +266,6 @@ def care_chat():
                 options = [str(option).strip()[:90] for option in options if isinstance(option, str) and option.strip()][:4]
                 ready = guided.get("ready_to_generate") is True
                 draft_preview = guided.get("draft_preview")
-                if ready and not isinstance(draft_preview, dict):
-                    ready = False
-                    message_text = message_text.strip() + " I'm still shaping the actual document draft, so I'll keep working rather than ask you to approve an empty preview."
                 if isinstance(draft_preview, dict):
                     def clean_preview(value, depth=0):
                         if depth > 5:

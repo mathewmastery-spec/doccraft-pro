@@ -3881,7 +3881,7 @@ async function sendMessage(selectedAnswer) {
       renderLiveDocumentDraft(json.draft_preview);
       addMsg('I have updated your working document on the right. Review the actual wording as we go; tell me what to change or add. This is a review draft, not the final approved generation.', 'ai');
     }
-    if (approval) approval.hidden = json.ready_to_generate !== true;
+    if (approval) approval.hidden = json.ready_to_generate !== true || !liveDraftData || !liveDraftToken;
   } catch (error) {
     removeSpinner();
     addMsg(error.message || 'Network error. Please check your connection.', 'ai');
