@@ -174,7 +174,7 @@ def care_chat():
                 "cover_letter": "draft_preview schema: {subject,full_letter,quality_notes:[string]}.",
                 "org_letter": "draft_preview schema: {subject,full_letter,quality_notes:[string]}."
             }
-            system_prompt += "\\n\\n" + DOCUMENT_GUIDE_PROMPT + "\\n\\n" + draft_schemas.get(doc_type, draft_schemas["resume"]) + "\\nThe draft_preview is a provisional review copy, not a paid final export. Preserve the selected document identity and never fill gaps with invented facts."
+            system_prompt += "\n\n" + DOCUMENT_GUIDE_PROMPT + "\n\n" + draft_schemas.get(doc_type, draft_schemas["resume"]) + "\nThe draft_preview is a provisional review copy, not a paid final export. Preserve the selected document identity and never fill gaps with invented facts."
 
         if provider == "gemini":
             from google import genai
