@@ -3465,7 +3465,7 @@ function workspaceSnapshot() {
     else fields[el.id] = { type: el.tagName.toLowerCase(), value: el.value };
   });
   return { version: 1, savedAt: Date.now(), workspaceKey: activeWorkspaceKey, label: workspaceTabs.find(tab => tab.key === activeWorkspaceKey)?.label || 'Workspace', state: JSON.parse(JSON.stringify(state)), fields,
-    chat: documentChatHistory.slice(-80), guidedQuestionCount };
+    chat: documentChatHistory.slice(-80), guidedQuestionCount, liveDraftActive, liveDraftData };
 }
 function writeWorkspaceLocal(snapshot) {
   try { const key = snapshot.workspaceKey || activeWorkspaceKey; localStorage.setItem(workspaceStorageKey + ':' + key, JSON.stringify(snapshot)); } catch (error) { console.warn('Local workspace save unavailable', error); }
@@ -3598,6 +3598,19 @@ function restoreWorkspaceSnapshot(snapshot) {
   });
   documentChatHistory = Array.isArray(snapshot.chat) ? snapshot.chat.slice(-80) : [];
   guidedQuestionCount = Number(snapshot.guidedQuestionCount || 0);
+  liveDraftActive = snapshot.liveDraftActive === true;
+  liveDraftData = snapshot.liveDraftData && typeof snapshot.liveDraftData === 'object' ? snapshot.liveDraftData : null;
+  if (liveDraftActive && liveDraftData) {
+    renderLiveDocumentDraft(liveDraftData);
+  } else if (state.tool === 'resume' && state.resume?.name) {
+    renderResume(state.resume);
+  } else if (state.tool === 'portfolio' && state.portfolio?.name) {
+    renderPortfolio(state.portfolio);
+  } else if (state.tool === 'cover_letter' && state.letter) {
+    renderLetter(state.letter, state.letterSubject || '');
+  } else if (state.tool === 'org_letter' && state.orgLetter) {
+    renderOrgLetter(state.orgLetter, state.orgLetterSubject || '');
+  }
   const messages = document.getElementById('messages');
   if (messages) {
     messages.innerHTML = '';
@@ -3903,8 +3916,8 @@ async function approveAndGenerate() {
       if (json.data && typeof json.data === 'object') {
         if (state.tool === 'resume') { state.resume = { ...state.resume, ...json.data }; renderResume(state.resume); }
         else if (state.tool === 'portfolio') { state.portfolio = { ...state.portfolio, ...json.data }; renderPortfolio(state.portfolio); }
-        else if (state.tool === 'cover_letter') renderLetter(json.data.full_letter || json.data.letter_text || '', json.data.subject || '');
-        else if (state.tool === 'org_letter') renderOrgLetter(json.data.full_letter || json.data.letter_text || '', json.data.subject || '');
+        else if (state.tool === 'cover_letter') { state.letter = json.data.full_letter || json.data.letter_text || ''; state.letterSubject = json.data.subject || ''; renderLetter(state.letter, state.letterSubject); }
+        else if (state.tool === 'org_letter') { state.orgLetter = json.data.full_letter || json.data.letter_text || ''; state.orgLetterSubject = json.data.subject || ''; renderOrgLetter(state.orgLetter, state.orgLetterSubject); }
       }
       clearLiveDraftStage();
       showQualityNotes(json.data);

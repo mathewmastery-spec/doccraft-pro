@@ -650,6 +650,14 @@ def create_app(test_config=None):
             context = ""
             if extra.get("currentData"):
                 context = "\n\nExisting data to merge with:\n" + json.dumps(extra["currentData"], ensure_ascii=False, default=str)
+            working_draft = extra.get("workingDraft")
+            if isinstance(working_draft, dict):
+                try:
+                    draft_json = json.dumps(working_draft, ensure_ascii=False, default=str)
+                    if len(draft_json.encode("utf-8")) <= 60000:
+                        context += "\n\nUSER-REVIEWED WORKING DRAFT TO REFINE INTO THE FINAL DOCUMENT (preserve supported facts and corrections; do not restart from a blank page):\n" + draft_json
+                except (TypeError, ValueError):
+                    pass
             if document_tips.strip():
                 context += (
                     "\n\nADDITIONAL USER TIPS FOR THIS DOCUMENT (user-supplied; optional):\n"

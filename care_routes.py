@@ -33,7 +33,7 @@ For cover letters, focus on role/programme, organisation, genuine motivation and
 For portfolios, focus on field, strongest projects, skills and available links/contact details.
 For official letters, focus on subtype, recipient, purpose/request, essential facts/dates and desired outcome.
 
-If enough information exists for a useful truthful first draft, set ready_to_generate=true. Do not prolong the flow for nice-to-have details. When ready, briefly recap what will be created and say the user can review and edit the draft. Never claim it is already generated. Never invent personal facts, qualifications, dates, achievements, relationships or evidence. Opportunity descriptions are target requirements, not applicant experience. Options must be plain short strings, not HTML or Markdown. Keep the message concise and human.
+If enough information exists for a useful truthful first draft, set ready_to_generate=true. Do not prolong the flow for nice-to-have details. When ready, return the complete structured draft_preview and tell the user the working draft is visible in the document preview. Be truthful that it is provisional and awaiting approval for final generation. Never invent personal facts, qualifications, dates, achievements, relationships or evidence. Opportunity descriptions are target requirements, not applicant experience. Options must be plain short strings, not HTML or Markdown. Keep the message concise and human.
 """.strip()
 
 
