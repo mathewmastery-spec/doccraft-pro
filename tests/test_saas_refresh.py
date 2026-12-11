@@ -7,14 +7,14 @@ REFRESH = ROOT / "static" / "saas_refresh.css"
 
 def test_refresh_stylesheet_is_loaded_after_existing_app_styles():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
-    assert '/static/saas_refresh.css?v=1' in html
-    assert html.index('/static/saas_refresh.css?v=1') > html.index('/static/premium_templates.css')
+    assert '/static/saas_refresh.css?v=2' in html
+    assert html.index('/static/saas_refresh.css?v=2') > html.index('/static/premium_templates.css')
 
 
 def test_auth_screen_uses_the_shared_refresh_stylesheet():
     html = (ROOT / "templates" / "auth.html").read_text(encoding="utf-8")
     assert '<body class="dc-saas-auth">' in html
-    assert '/static/saas_refresh.css?v=1' in html
+    assert '/static/saas_refresh.css?v=2' in html
 
 
 def test_refresh_is_additive_and_preserves_light_accessible_controls():
@@ -121,3 +121,17 @@ def test_forms_use_full_general_layout_on_desktop_and_guided_single_field_flow_o
     assert "generate.click()" in html
     assert "dcFocusStudio" not in html
     assert "dc-focus-launch" not in html
+
+
+def test_teal_orange_green_signature_frame_wraps_the_whole_site():
+    css = REFRESH.read_text(encoding="utf-8")
+    app = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    auth = (ROOT / "templates" / "auth.html").read_text(encoding="utf-8")
+    assert "--dc-frame-teal:#0f9f9a" in css
+    assert "--dc-frame-orange:#f59e0b" in css
+    assert "--dc-frame-green:#23965b" in css
+    assert "body::before" in css
+    assert "body::after" in css
+    assert "pointer-events:none" in css
+    assert "/static/saas_refresh.css?v=2" in app
+    assert "/static/saas_refresh.css?v=2" in auth
