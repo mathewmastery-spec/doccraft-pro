@@ -119,6 +119,12 @@ def create_app(test_config=None):
     app.register_blueprint(care_bp)
     app.register_blueprint(workspace_bp)
 
+    # Add only the new workspace table on existing deployments. checkfirst=True
+    # leaves every existing table and all stored payment/account data untouched.
+    with app.app_context():
+        from models import WorkspaceDraft
+        WorkspaceDraft.__table__.create(bind=db.engine, checkfirst=True)
+
     # One-time safe bootstrap for a newly provisioned database. SQLAlchemy's
     # create_all() creates missing tables without dropping existing tables.
     # Enable explicitly with AUTO_INIT_DB=true, then disable after first success.
