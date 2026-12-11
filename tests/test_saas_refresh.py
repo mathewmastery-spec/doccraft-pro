@@ -44,7 +44,7 @@ def test_auth_layout_collapses_to_one_column_on_tablets():
 def test_existing_premium_gallery_and_photo_workflow_remain_loaded():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
     js = (ROOT / "static" / "premium_templates.js").read_text(encoding="utf-8")
-    assert '/static/premium_templates.js?v=1' in html
+    assert '/static/premium_templates.js?v=2' in html
     assert "premium-executive" in js
     assert "premium-aurora" in js
     assert "premium-creative" in js
@@ -135,3 +135,20 @@ def test_teal_orange_green_signature_frame_wraps_the_whole_site():
     assert "pointer-events:none" in css
     assert "/static/saas_refresh.css?v=2" in app
     assert "/static/saas_refresh.css?v=2" in auth
+
+
+def test_premium_gallery_has_international_modal_layout_and_polished_previews():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    js = (ROOT / "static" / "premium_templates.js").read_text(encoding="utf-8")
+    assert '/static/premium_templates.js?v=2' in html
+    assert 'width:min(1120px,calc(100vw - 56px))' in js
+    assert 'grid-template-columns:repeat(4,minmax(0,1fr))' in js
+    assert 'grid-template-columns:repeat(2,minmax(0,1fr))' in js
+    assert 'premium-gallery[open]::before' in js
+    assert '★ PREMIUM' in js
+    assert 'premium-gallery.addEventListener' in js
+    for design in ("executive", "aurora", "creative", "ats"):
+        svg = (ROOT / "static" / "images" / f"premium-{design}.svg").read_text(encoding="utf-8")
+        assert 'id="headshot"' in svg
+        assert 'id="portraitBg"' in svg
+        assert 'clip-path="url(#headshot)"' in svg
