@@ -281,3 +281,19 @@ __all__ = [
     "ensure_user",
     "seed_default_credit_packages",
 ]
+
+
+class WorkspaceDraft(db.Model):
+    """Account-owned autosaved workspace, including document and assistant progress."""
+    __tablename__ = "workspace_drafts"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    workspace_key = db.Column(db.String(80), nullable=False, default="primary")
+    payload = db.Column(db.JSON, nullable=False, default=dict)
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
+
+    __table_args__ = (db.UniqueConstraint("user_id", "workspace_key", name="uq_workspace_draft_user_key"),)
+
+    user = db.relationship("User")

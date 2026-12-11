@@ -20,9 +20,9 @@ DOCUMENT_GUIDE_PROMPT = """
 You guide a person through creating a professional document. Do not behave like an interviewer or conduct a long interrogation. Make this feel like a beautifully designed, encouraging SaaS setup flow.
 
 Return ONLY one valid JSON object with exactly these keys:
-{"message":"brief warm acknowledgement and at most ONE focused question, or a recap if ready","options":["2 to 4 short selectable answers, or []"],"ready_to_generate":false}
+{"message":"brief warm acknowledgement and at most ONE focused question, or a recap if ready","options":["2 to 4 short selectable answers, or []"],"fields":[{"id":"short_id","label":"Clear field label","type":"text|textarea|select|radio|checkbox","options":["choice"],"placeholder":"example","required":false}],"ready_to_generate":false}
 
-Ask one simple question per turn. Never stack unrelated questions. Prefer 2–4 short, contextual, tappable answer options when useful; users can always type a custom answer. Never repeat answered questions. Ask only for details that materially improve accuracy. Use progressive disclosure: purpose/audience first, then the most important missing facts, then optional finishing preferences.
+Ask one simple question per turn. Never stack unrelated questions. Prefer a small, friendly editable form with clearly labelled fields and 2–4 short contextual choices when useful; users can change suggestions before submitting. Never repeat answered questions. Treat the supplied conversation history as the continuing brief: preserve the original goal, all confirmed answers, corrections, constraints and skipped items. A short reply or correction updates the existing brief; it does not start a new task. Before asking, check the whole supplied history and ask only for facts still missing. Ask only for details that materially improve accuracy. Use progressive disclosure: purpose/audience first, then the most important missing facts, then optional finishing preferences.
 
 Accept rough notes and help organise them. Allow the user to say not sure, skip, or draft with what I have. Use clearly labelled placeholders or neutral wording; never invent facts.
 
@@ -117,13 +117,13 @@ def care_chat():
     if not isinstance(history, list):
         return jsonify({"success": False, "error": "The conversation could not be read. Please start a new message."}), 400
     safe_history = []
-    for item in history[-10:]:
+    for item in history[-30:]:
         if not isinstance(item, dict):
             continue
         role = item.get("role")
         content = item.get("content")
         if role in {"user", "assistant"} and isinstance(content, str) and content.strip():
-            safe_history.append({"role": role, "content": content[:3000]})
+            safe_history.append({"role": role, "content": content[:4000]})
 
     context = payload.get("context") or {}
     if not isinstance(context, dict):
@@ -228,12 +228,33 @@ def care_chat():
                 message_text = guided.get("message")
                 if not isinstance(message_text, str) or not message_text.strip():
                     raise ValueError("Guided response is missing its message.")
+                fields = guided.get("fields", [])
+                if not isinstance(fields, list):
+                    fields = []
+                safe_fields = []
+                for field in fields[:8]:
+                    if not isinstance(field, dict):
+                        continue
+                    field_id = str(field.get("id") or "").strip()[:40]
+                    label = str(field.get("label") or "").strip()[:100]
+                    field_type = str(field.get("type") or "text").strip().lower()
+                    if not field_id or not label or field_type not in {"text", "textarea", "select", "radio", "checkbox"}:
+                        continue
+                    choices = field.get("options", [])
+                    if not isinstance(choices, list):
+                        choices = []
+                    safe_fields.append({
+                        "id": field_id, "label": label, "type": field_type,
+                        "options": [str(value)[:100] for value in choices[:8] if isinstance(value, str) and value.strip()],
+                        "placeholder": str(field.get("placeholder") or "")[:160],
+                        "required": field.get("required") is True,
+                    })
                 options = guided.get("options", [])
                 if not isinstance(options, list):
                     options = []
                 options = [str(option).strip()[:90] for option in options if isinstance(option, str) and option.strip()][:4]
                 ready = guided.get("ready_to_generate") is True
-                return jsonify({"success": True, "reply": message_text.strip()[:1600], "options": options, "ready_to_generate": ready, "guided": True})
+                return jsonify({"success": True, "reply": message_text.strip()[:1600], "options": options, "fields": safe_fields, "ready_to_generate": ready, "guided": True})
             except (ValueError, TypeError, json.JSONDecodeError):
                 current_app.logger.warning("Guided document assistant returned an invalid structured response.")
                 return jsonify({"success": True, "reply": answer[:1600], "options": [], "ready_to_generate": False, "guided": True})
