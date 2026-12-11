@@ -5414,7 +5414,7 @@ async function logoutDocCraft(){
   const previous=$('dcMobilePrevious'),next=$('dcMobileNext');
   if(previous)previous.disabled=current===0;
   const isLast=current===steps.length-1;
-  if(next)next.textContent=isLast?'Generate document':'Continue';
+  if(next){const generate=root.querySelector('.full-btn');next.textContent=isLast?((generate?.textContent||'Generate').replace(/\s+/g,' ').trim()||'Generate'):'Continue';}
   root.querySelectorAll('.full-btn').forEach(button=>button.classList.add('dc-mobile-original-generate'));
  }
  function move(direction){
