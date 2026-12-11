@@ -146,9 +146,20 @@ def test_premium_gallery_has_international_modal_layout_and_polished_previews():
     assert 'grid-template-columns:repeat(2,minmax(0,1fr))' in js
     assert 'premium-gallery[open]::before' in js
     assert '★ PREMIUM' in js
-    assert 'premium-gallery.addEventListener' in js
+    assert "gallery.addEventListener('keydown'" in js
+    assert "document.addEventListener('click'" in js
     for design in ("executive", "aurora", "creative", "ats"):
         svg = (ROOT / "static" / "images" / f"premium-{design}.svg").read_text(encoding="utf-8")
         assert 'id="headshot"' in svg
         assert 'id="portraitBg"' in svg
         assert 'clip-path="url(#headshot)"' in svg
+
+
+def test_first_impression_explains_the_value_and_ai_workflow():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert "Make your next" in html
+    assert "move with confidence." in html
+    assert "review your draft" in html
+    assert "I’m DocCraft AI." in html
+    assert "one useful question at a time" in html
+    assert "DocCraft Care · AI assistance" in html
