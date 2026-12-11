@@ -1,7 +1,8 @@
 def test_care_is_embedded_in_main_workspace(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert b"Need more help?" in response.data
+    assert b"DocCraft Care" in response.data
+    assert b"AI assistance" in response.data
     assert b'id="carePopupBackdrop"' in response.data
     assert b'id="careOpen"' in response.data
     assert b'role="dialog"' in response.data
