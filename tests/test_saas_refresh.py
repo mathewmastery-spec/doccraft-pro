@@ -84,7 +84,7 @@ def test_saved_workspace_library_lists_local_and_all_account_workspaces_inside_m
 def test_opening_a_saved_workspace_restores_cloud_copy_without_dialog_or_fake_tab():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
     start = html.index("async function openSavedWorkspace(key, label)")
-    end = html.index("async function renameSavedWorkspace", start)
+    end = html.index("function toggleWorkspaceMenu()", start)
     opener = html[start:end]
     assert "fetch('/api/workspace?key='" in opener
     assert "restoreWorkspaceSnapshot(snapshot)" in opener
