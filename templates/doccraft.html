@@ -18,7 +18,7 @@
 <meta name="description" content="Create professional CVs, resumes, portfolios, and letters with DocCraft Pro. Design documents, preview templates, copy content, and print or save as PDF.">
 <meta name="theme-color" content="#f7f7f0">
 <link rel="stylesheet" href="/static/premium_templates.css?v=1">
-<link rel="stylesheet" href="/static/saas_refresh.css?v=4">
+<link rel="stylesheet" href="/static/saas_refresh.css?v=5">
 <link rel="manifest" href="/static/manifest.json">
 <link rel="apple-touch-icon" href="/static/doccraft-icon.svg">
 <meta property="og:title" content="DocCraft Pro — Student Document Studio">
@@ -2462,6 +2462,7 @@ body.doccraft-reduced-motion #dcWelcomeLoader *,body.doccraft-reduced-motion #dc
       </section>
       <aside class="career-guidance-card" aria-label="Opportunity intelligence workflow">
         <div class="career-guidance-top"><span class="career-guidance-icon" aria-hidden="true">✧</span><div><span class="career-step-label">02 · INTELLIGENCE TO ACTION</span><h2>Understand the demand. Build your readiness.</h2></div></div>
+        <div class="career-flow-diagram" role="img" aria-label="Career Launch process: decode the opportunity, map your evidence, identify gaps, prepare your application"><div class="career-flow-node"><span>01</span><b>Decode</b><small>Opportunity</small></div><div class="career-flow-node"><span>02</span><b>Map</b><small>Your evidence</small></div><div class="career-flow-node"><span>03</span><b>Identify</b><small>Readiness gaps</small></div><div class="career-flow-node"><span>04</span><b>Prepare</b><small>Application</small></div></div>
         <ol class="career-steps">
           <li><span>01</span><div><strong>Decode the opportunity</strong><p>Separate essential qualifications, desirable skills, duties, conditions, deadlines and submission instructions.</p></div></li>
           <li><span>02</span><div><strong>Map your real evidence</strong><p>Compare the requirements with your education, training, projects, work and transferable skills.</p></div></li>
@@ -2541,9 +2542,9 @@ body.doccraft-reduced-motion #dcWelcomeLoader *,body.doccraft-reduced-motion #dc
           <aside class="dc-chat-sidebar" aria-label="DocCraft tools">
             <div class="dc-chat-brand"><span class="dc-chat-brand-mark" aria-hidden="true">✦</span><span><strong>DocCraft</strong><small>AI workspace</small></span></div>
             <div class="dc-chat-sidebar-label">WORKSPACE</div>
-            <button type="button" class="dc-chat-nav is-current" aria-current="page"><span class="dc-chat-nav-icon">✦</span><span><b>AI Chat</b><small>Write with assistance</small></span></button>
-            <button type="button" class="dc-chat-nav" onclick="closeDocumentChat(true);"><span class="dc-chat-nav-icon">☷</span><span><b>Fill a Form</b><small>Guided document details</small></span></button>
-            <button type="button" class="dc-chat-nav" onclick="closeDocumentChat(false);switchTab('work',document.querySelector('.tab-btn[aria-controls=&quot;pane-work&quot;]'))"><span class="dc-chat-nav-icon">▤</span><span><b>My Work</b><small>Saved documents</small></span></button>
+            <button type="button" class="dc-chat-nav is-current" data-pane-nav="chat" aria-current="page" onclick="switchTab('chat',document.querySelector('.tab-btn[aria-controls=&quot;pane-chat&quot;]'))"><span class="dc-chat-nav-icon">✦</span><span><b>AI Chat</b><small>Write with assistance</small></span></button>
+            <button type="button" class="dc-chat-nav dc-chat-form-nav" data-pane-nav="form" onclick="closeDocumentChat(true);"><span class="dc-chat-nav-icon">☷</span><span><b>Fill a Form</b><small>Guided document details</small></span></button>
+            <button type="button" class="dc-chat-nav" data-pane-nav="work" onclick="closeDocumentChat(false);switchTab('work',document.querySelector('.tab-btn[aria-controls=&quot;pane-work&quot;]'))"><span class="dc-chat-nav-icon">▤</span><span><b>My Work</b><small>Saved documents</small></span></button>
             <div class="dc-chat-sidebar-label dc-chat-tools-label">DOCUMENT TOOLS</div>
             <button type="button" class="dc-chat-nav dc-chat-tool" onclick="openTool('resume')"><span class="dc-chat-nav-icon">▧</span><span><b>Resume &amp; CV</b><small>Professional profiles</small></span></button>
             <button type="button" class="dc-chat-nav dc-chat-tool" onclick="openTool('cover_letter')"><span class="dc-chat-nav-icon">✉</span><span><b>Cover Letter</b><small>Applications &amp; internships</small></span></button>
@@ -3277,6 +3278,11 @@ function switchTab(pane, btn) {
   });
   const activePane = document.getElementById('pane-' + pane);
   if (activePane) activePane.classList.add('active');
+  document.querySelectorAll('.dc-chat-nav[data-pane-nav]').forEach(item => {
+    const selected = item.dataset.paneNav === pane;
+    item.classList.toggle('is-current', selected);
+    if (selected) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+  });
   document.body.classList.toggle('doccraft-form-focus', pane === 'form');
   if (pane === 'work') openSavedWorkspaces();
   if (btn) {
