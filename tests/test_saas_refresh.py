@@ -344,3 +344,29 @@ def test_doccraft_ai_sidebar_preserves_existing_document_tool_routes():
         assert f"openTool('{tool}')" in html
     assert "closeDocumentChat(false)" in html
     assert "function closeDocumentChat(returnToForm)" in html
+
+
+def test_career_launch_is_a_distinct_top_level_workspace():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'data-mode-choice="documents"' in html
+    assert 'data-mode-choice="career"' in html
+    assert 'data-mode-choice="launch"' in html
+    assert 'onclick="selectWorkspace(\'launch\')"' in html
+    assert "if (careerHome) careerHome.hidden = nextMode !== 'launch';" in html
+    assert "const active = state.workspaceMode === 'documents'" in html
+
+
+def test_career_launch_session_returns_to_its_own_workspace():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert "state.workspaceMode = 'launch';" in html
+    assert "switchProductMode('launch');" in html
+    assert "state.careerLaunchActive && state.workspaceMode === 'launch'" in html
+
+
+def test_chat_workspace_has_a_chatgpt_style_sidebar_canvas_and_composer():
+    css = REFRESH.read_text(encoding="utf-8")
+    assert "ChatGPT-style writing workspace" in css
+    assert "#pane-chat.is-open .chat-window" in css
+    assert "grid-template-columns:252px minmax(0,1fr)" in css
+    assert "border-radius:24px!important" in css
+    assert "@media(max-width:760px)" in css
