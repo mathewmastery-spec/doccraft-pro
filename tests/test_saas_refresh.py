@@ -67,16 +67,17 @@ def test_review_and_edit_navigation_never_consumes_wallet_credits():
     assert "previewVisible = !previewVisible" in toggle
 
 
-def test_saved_workspace_library_lists_local_and_all_account_workspaces_inside_more():
+def test_saved_workspace_library_is_a_third_creation_workspace():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
-    assert 'id="workspaceNavMenu"' in html
-    assert '<h3>My Work</h3>' in html
+    assert 'id="pane-work"' in html
+    assert "switchTab('work',this)" in html
     assert 'id="savedWorkspacesList"' in html
     assert 'id="savedWorkspacesSearch"' in html
     assert "localStorage.length" in html
     assert "fetch('/api/workspaces'" in html
     assert "openSavedWorkspace(item.key,item.label)" in html
     assert "filterSavedWorkspaces(this.value)" in html
+    assert "if (pane === 'work') openSavedWorkspaces();" in html
     assert ".slice(0,12)" not in html
     assert "workspaceTabs.length < 12" not in html
 
@@ -91,16 +92,20 @@ def test_opening_a_saved_workspace_restores_cloud_copy_without_dialog_or_fake_ta
     assert "__reload__" not in opener
     assert "savedWorkspacesDialog" not in html
 
-def test_my_work_is_inside_more_menu_without_a_duplicate_navigation_tab():
+def test_my_work_is_a_third_creation_choice_not_a_more_menu_section():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
     assert '.workspace-more-label{font-family:"Caveat",cursive;font-size:22px;font-weight:700;line-height:1;color:var(--text2)!important;' in html
     assert ".workspace-nav-trigger:hover .workspace-more-label" in html
     assert 'id="myWorkTrigger"' not in html
     assert 'id="savedWorkspacesDialog"' not in html
-    assert 'id="workspaceNavMenu"' in html
-    assert '<h3>My Work</h3>' in html
+    menu_start = html.index('id="workspaceNavMenu"')
+    menu_end = html.index('id="workspaceNavSettings"', menu_start)
+    menu = html[menu_start:menu_end]
+    assert 'id="pane-work"' in html
     assert 'id="savedWorkspacesList"' in html
     assert 'id="savedWorkspacesSearch"' in html
+    assert '<h3>My Work</h3>' not in menu
+    assert "switchTab('work',this)" in html
 
 
 def test_saved_workspaces_can_be_renamed_and_deleted_from_more():
@@ -110,7 +115,7 @@ def test_saved_workspaces_can_be_renamed_and_deleted_from_more():
     assert "method:'PUT'" in html
     assert "method:'DELETE'" in html
     assert "workspaceTabs=workspaceTabs.filter(tab=>tab.key!==key)" in html
-    assert "if (!menu.hidden) openSavedWorkspaces()" in html
+    assert "if (pane === 'work') openSavedWorkspaces();" in html
 
 def test_forms_use_full_general_layout_on_desktop_and_guided_single_field_flow_on_mobile():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
@@ -125,18 +130,15 @@ def test_forms_use_full_general_layout_on_desktop_and_guided_single_field_flow_o
     assert "dc-focus-launch" not in html
 
 
-def test_teal_orange_green_signature_frame_wraps_the_whole_site():
+def test_decorative_signature_frame_is_removed_completely():
     css = REFRESH.read_text(encoding="utf-8")
     app = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
     auth = (ROOT / "templates" / "auth.html").read_text(encoding="utf-8")
-    assert "--dc-frame-teal:#0f9f9a" in css
-    assert "--dc-frame-orange:#f59e0b" in css
-    assert "--dc-frame-green:#23965b" in css
-    assert "body::before" in css
-    assert "body::after" in css
-    assert "pointer-events:none" in css
-    assert "/static/saas_refresh.css?v=2" in app
-    assert "/static/saas_refresh.css?v=2" in auth
+    assert "--dc-frame-teal" not in css
+    assert "body::before" not in css
+    assert "body::after" not in css
+    assert "/static/saas_refresh.css?v=3" in app
+    assert "/static/saas_refresh.css?v=3" in auth
 
 
 def test_premium_gallery_has_international_modal_layout_and_polished_previews():
@@ -224,7 +226,28 @@ def test_my_work_menu_uses_compact_icon_led_heading():
     assert 'class="workspace-nav-library-icon"' in html
     assert '<h3>My Work</h3>' in html
     assert '<p>Your saved documents</p>' in html
+    assert 'workspace-library-pane' in html
 
+
+
+def test_saved_workspace_opens_directly_and_mobile_shows_document_preview():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    start = html.index("async function openSavedWorkspace(key, label)")
+    end = html.index("function toggleWorkspaceMenu()", start)
+    opener = html[start:end]
+    assert "else openTool('resume');" in opener
+    assert "await switchWorkspaceTab(key);" in opener
+    assert "showGeneratedDocumentOnMobile();" in opener
+    assert "window.matchMedia('(max-width: 768px)').matches" in opener
+
+
+def test_doccraft_care_is_accessible_from_more_without_an_in_workspace_card():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="careOpen"' in html
+    assert '<b>DocCraft Care</b>' in html
+    assert 'onclick="toggleWorkspaceSettings()"' in html
+    assert 'class="care-invite" id="careOpen"' not in html
+    assert '<b>Help &amp; Support</b>' not in html
 
 def test_doccraft_ai_uses_compact_professional_header_and_minimize_action():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
