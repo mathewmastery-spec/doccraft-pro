@@ -319,3 +319,27 @@ def test_operation_loaders_use_distinct_states_for_generation_workspaces_and_exp
     assert "return result.finally(finish)" in html
     assert "prefers-reduced-motion:reduce" in html
     assert "doccraft-reduced-motion" in html
+
+
+def test_doccraft_ai_workspace_has_compact_tools_sidebar_and_large_chat_area():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'class="dc-chat-sidebar" aria-label="DocCraft tools"' in html
+    assert 'class="dc-chat-main"' in html
+    assert 'class="dc-chat-nav is-current"' in html
+    assert 'onclick="closeDocumentChat(true);"' in html
+    assert "switchTab('work',document.querySelector" in html
+    assert "openDocumentEditor('preview')" in html
+    assert "grid-template-columns:238px minmax(0,1fr)" in html
+    assert "@media(max-width:760px)" in html
+    assert ".dc-chat-sidebar{flex-direction:row" in html
+    assert 'id="messages"' in html
+    assert 'id="userInput"' in html
+    assert 'id="approveGenerateBtn"' in html
+
+
+def test_doccraft_ai_sidebar_preserves_existing_document_tool_routes():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    for tool in ("resume", "cover_letter", "portfolio", "org_letter"):
+        assert f"openTool('{tool}')" in html
+    assert "closeDocumentChat(false)" in html
+    assert "function closeDocumentChat(returnToForm)" in html
