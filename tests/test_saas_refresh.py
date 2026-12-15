@@ -166,4 +166,5 @@ def test_first_impression_explains_the_value_and_ai_workflow():
     assert "one useful question at a time" in html
     assert "DocCraft Care · AI assistance" in html
     assert "doccraft-living-headline-script" not in html
-    assert 'class="hero-achievement-image"' not in html
+    assert 'class="hero-achievement-image"' in html
+    assert 'https://images.openai.com/static-rsc-4/vnsngBj5ETlC8htEus46wFp_548DilhiskvmtblL3xTyfxNNqUds32dMgVfGeXGnWpl_I4N2lr7I1G_ZQWiI79i2zbTHk08uWMl922NTizXP7PmwJqwRgwdjTcatfd-ZIr-KbO1zA6XCacxXfoLmk9QuzlSZSUqTti_qEDs22iE?purpose=inline' in html
