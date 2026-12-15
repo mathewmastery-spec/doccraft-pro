@@ -331,7 +331,8 @@ def test_doccraft_ai_workspace_has_compact_tools_sidebar_and_large_chat_area():
     assert "openDocumentEditor('preview')" in html
     assert "grid-template-columns:238px minmax(0,1fr)" in html
     assert "@media(max-width:760px)" in html
-    assert ".dc-chat-sidebar{flex-direction:row" in html
+    assert ".dc-chat-sidebar{" in html
+    assert "flex-direction:row;align-items:center" in html
     assert 'id="messages"' in html
     assert 'id="userInput"' in html
     assert 'id="approveGenerateBtn"' in html
