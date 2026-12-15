@@ -2322,7 +2322,7 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
 
     <div class="mobile-workspace-switch" role="tablist" aria-label="Workspace view">
       <button type="button" role="tab" data-view="edit" aria-pressed="true" onclick="setMobileWorkspace(\'edit\')">✎ Edit / Form</button>
-      <button type="button" role="tab" data-view="preview" aria-pressed="false" onclick="setMobileWorkspace(\'preview\')">▣ Preview &amp; Export</button>
+      <button type="button" role="tab" data-view="preview" aria-pressed="false" onclick="openDocumentEditor('preview')">▣ Preview &amp; Export</button>
     </div>
 
     <!-- LEFT PANEL -->
@@ -2341,7 +2341,8 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
           <button class="dt-btn" data-sub="academic_cv" onclick="setSubType('academic_cv',this)">Academic CV</button>
         </div>
 
-        <div id="clTypePills" class="doc-type-row" style="display:none">
+        <div id="clTypePills" class="doc-type-row" style="display:none" aria-label="Cover letter type">
+          <span class="cl-type-heading">Cover letter type</span>
           <button class="dt-btn active" data-sub="job" onclick="setCLType('job',this)">Job Application</button>
           <button class="dt-btn" data-sub="internship" onclick="setCLType('internship',this)">Internship</button>
           <button class="dt-btn" data-sub="scholarship" onclick="setCLType('scholarship',this)">Scholarship</button>
@@ -2441,7 +2442,8 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
         <div class="preview-actions">
           <span id="liveDraftBanner" class="live-draft-status" hidden><i aria-hidden="true"></i> Working draft · updates as you brief</span>
           <button id="copyDocumentBtn" class="btn btn-sm btn-outline" onclick="copyDocument()">Copy</button>
-          <button class="btn btn-sm btn-primary" id="downloadDocumentBtn" onclick="downloadDocument()">Download PDF</button>
+          <button type="button" class="btn btn-sm btn-outline" id="openDocumentEditorBtn" onclick="openDocumentEditor('preview')">Edit document</button>
+          <button class="btn btn-sm btn-primary" id="downloadDocumentBtn" onclick="openDocumentEditor('export')">Prepare &amp; Export</button>
         </div>
       </div>
       <div id="finalizingBanner" class="finalizing-banner" hidden role="status" aria-live="polite">
@@ -2461,6 +2463,21 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
   </div>
 </div>
 
+<section id="documentEditorPortal" class="dc-editor-portal" hidden role="dialog" aria-modal="true" aria-labelledby="dcEditorTitle">
+  <div class="dc-editor-shell">
+    <header class="dc-editor-header">
+      <div><span class="dc-editor-eyebrow">DOCUMENT STUDIO · FINAL REVIEW</span><h2 id="dcEditorTitle">Edit and prepare your document</h2><p>Click any text on the page to make corrections. Your selected design and layout stay in place.</p></div>
+      <button type="button" class="dc-editor-close" onclick="closeDocumentEditor(false)" aria-label="Close editor">×</button>
+    </header>
+    <div class="dc-editor-toolbar"><span><i></i> Editable document page</span><span>Changes are saved when you choose “Save &amp; return”.</span></div>
+    <div class="dc-editor-workspace"><div class="dc-editor-canvas" id="dcEditorCanvas"></div></div>
+    <footer class="dc-editor-footer">
+      <button type="button" class="dc-editor-secondary" onclick="closeDocumentEditor(false)">Discard changes</button>
+      <span class="dc-editor-footer-note">Review names, dates, contact details and formatting before export.</span>
+      <div><button type="button" class="dc-editor-secondary" onclick="saveDocumentEditor(false)">Save &amp; return</button><button type="button" class="dc-editor-export" onclick="saveDocumentEditor(true)">Save &amp; Export PDF ↗</button></div>
+    </footer>
+  </div>
+</section>
 
 <button type="button" id="walletLauncher" class="wallet-launcher" aria-label="Open wallet" title="Wallet" aria-controls="billingPanel" aria-expanded="false" onclick="toggleWalletPalette()">💵</button>
 <button type="button" id="walletNudge" class="wallet-nudge" hidden onclick="openWalletPalette()" aria-label="Open wallet to unlock clean document">
@@ -2949,6 +2966,7 @@ function returnToCareerLaunch() {
 }
 
 function openTool(tool, keepCareerSession) {
+  state.manualDocumentHtml = null;
   state.tool = tool;
   if (!keepCareerSession) {
     state.careerLaunchActive = false;
@@ -2977,8 +2995,8 @@ function openTool(tool, keepCareerSession) {
   const paneChat     = document.querySelector('#pane-chat');
   const paneForm     = document.querySelector('#pane-form');
 
-  if (docTypePills) docTypePills.style.display = tool === 'resume' ? '' : 'none';
-  if (clTypePills)  clTypePills.style.display  = tool === 'cover_letter' ? '' : 'none';
+  if (docTypePills) { docTypePills.hidden = tool !== 'resume'; docTypePills.style.display = tool === 'resume' ? '' : 'none'; }
+  if (clTypePills) { clTypePills.hidden = tool !== 'cover_letter'; clTypePills.style.display = tool === 'cover_letter' ? 'flex' : 'none'; }
   if (orgTypeGrid)  orgTypeGrid.style.display  = tool === 'org_letter' ? '' : 'none';
   if (mainTabs)     mainTabs.style.display     = (tool === 'org_letter' || tool === 'cover_letter') ? 'none' : '';
   if (paneChat) {
@@ -3101,6 +3119,7 @@ function closeDocumentChat(returnToForm) {
 }
 
 function setSubType(sub, btn) {
+  state.manualDocumentHtml = null;
   state.subType = sub;
   document.querySelectorAll('#docTypePills .dt-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -3115,6 +3134,7 @@ function setSubType(sub, btn) {
   document.getElementById('docSheet').innerHTML = getPlaceholder('resume');
 }
 function setCLType(type, btn) {
+  state.manualDocumentHtml = null;
   state.clType = type;
   document.querySelectorAll('#clTypePills .dt-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -3591,7 +3611,7 @@ function workspaceSnapshot() {
     else fields[el.id] = { type: el.tagName.toLowerCase(), value: el.value };
   });
   return { version: 1, savedAt: Date.now(), workspaceKey: activeWorkspaceKey, label: workspaceTabs.find(tab => tab.key === activeWorkspaceKey)?.label || 'Workspace', state: JSON.parse(JSON.stringify(state)), fields,
-    chat: documentChatHistory.slice(-80), guidedQuestionCount, liveDraftActive, liveDraftData, liveDraftToken };
+    chat: documentChatHistory.slice(-80), guidedQuestionCount, liveDraftActive, liveDraftData, liveDraftToken, manualDocumentHtml: state.manualDocumentHtml || null };
 }
 function writeWorkspaceLocal(snapshot) {
   try { const key = snapshot.workspaceKey || activeWorkspaceKey; localStorage.setItem(workspaceStorageKey + ':' + key, JSON.stringify(snapshot)); } catch (error) { console.warn('Local workspace save unavailable', error); }
@@ -3737,6 +3757,11 @@ function restoreWorkspaceSnapshot(snapshot) {
   } else if (state.tool === 'org_letter' && state.orgLetter) {
     renderOrgLetter(state.orgLetter, state.orgLetterSubject || '');
   }
+  if (typeof snapshot.manualDocumentHtml === 'string' && snapshot.manualDocumentHtml.trim()) {
+    state.manualDocumentHtml = sanitizeDocumentEditorHtml(snapshot.manualDocumentHtml);
+    const sheet = document.getElementById('docSheet');
+    if (sheet) sheet.innerHTML = state.manualDocumentHtml;
+  } else state.manualDocumentHtml = null;
   const messages = document.getElementById('messages');
   if (messages) {
     messages.innerHTML = '';
@@ -5300,6 +5325,36 @@ async function logoutDocCraft(){
 @media(prefers-reduced-motion:reduce){.dc-mobile-guide-track span{transition:none}}
 </style>
 
+<style id="doccraft-document-editor-portal">
+.cl-type-heading{flex-basis:100%;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3);margin:2px 0 1px}
+#clTypePills{align-items:center;padding:7px 0 3px}
+#clTypePills[hidden]{display:none!important}
+.dc-editor-portal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:clamp(8px,2vw,24px);background:rgba(18,25,39,.68);backdrop-filter:blur(12px)}
+.dc-editor-portal[hidden]{display:none!important}
+.dc-editor-shell{display:flex;flex-direction:column;width:min(1180px,100%);height:min(94vh,980px);min-height:0;overflow:hidden;border:1px solid rgba(255,255,255,.72);border-radius:22px;background:#f4f5f8;box-shadow:0 28px 90px rgba(8,15,30,.35)}
+.dc-editor-header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding:20px 24px;background:#fff;border-bottom:1px solid #e2e6ee}
+.dc-editor-eyebrow{font-size:10px;font-weight:850;letter-spacing:.14em;color:#7660a8}
+.dc-editor-header h2{margin:5px 0;color:#243047;font:700 clamp(20px,3vw,27px)/1.2 'DM Sans',sans-serif}
+.dc-editor-header p{margin:6px 0 0;color:#68758a;font-size:12px;line-height:1.5}
+.dc-editor-close{flex:0 0 38px;width:38px;height:38px;border:1px solid #e0e4eb;border-radius:12px;background:#fff;color:#46536a;font-size:25px;cursor:pointer}
+.dc-editor-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 22px;background:#f9fafc;border-bottom:1px solid #e2e6ee;color:#738096;font-size:11px}
+.dc-editor-toolbar>span:first-child{display:flex;align-items:center;gap:8px;color:#3c526b;font-weight:800}
+.dc-editor-toolbar i{width:8px;height:8px;border-radius:50%;background:#20a477;box-shadow:0 0 0 4px rgba(32,164,119,.12)}
+.dc-editor-workspace{flex:1;min-height:0;overflow:auto;padding:24px;background:linear-gradient(135deg,#edf0f5,#e5e9f0)}
+.dc-editor-canvas{width:min(850px,100%);min-height:100%;margin:0 auto}
+.dc-editor-canvas #docSheet{min-height:100%;margin:0 auto;outline:0;box-shadow:0 12px 38px rgba(22,33,54,.14)}
+.dc-editor-canvas #docSheet[contenteditable="true"]{cursor:text}
+.dc-editor-canvas #docSheet[contenteditable="true"]:focus{outline:2px solid rgba(116,96,168,.28);outline-offset:5px}
+.dc-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;background:#fff;border-top:1px solid #e2e6ee}
+.dc-editor-footer>div{display:flex;gap:8px}
+.dc-editor-footer button{min-height:40px;padding:9px 14px;border-radius:11px;font-size:12px;font-weight:800;cursor:pointer}
+.dc-editor-secondary{border:1px solid #d9deea;background:#fff;color:#48556b}
+.dc-editor-export{border:1px solid #624b91;background:linear-gradient(110deg,#594184,#8a68a9);color:#fff;box-shadow:0 5px 15px rgba(89,65,132,.2)}
+.dc-editor-footer-note{color:#788397;font-size:10px;line-height:1.45}
+@media(max-width:640px){.dc-editor-portal{padding:0}.dc-editor-shell{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}.dc-editor-header{padding:16px}.dc-editor-header p{max-width:32ch}.dc-editor-toolbar{align-items:flex-start;flex-direction:column;padding:9px 15px}.dc-editor-workspace{padding:12px 7px}.dc-editor-footer{display:grid;grid-template-columns:1fr 1fr;padding:10px;gap:8px}.dc-editor-footer-note{grid-column:1/-1;grid-row:1}.dc-editor-footer>div{display:contents}.dc-editor-footer button{width:100%;padding:9px 7px;font-size:11px}.dc-editor-canvas #docSheet{width:100%!important;max-width:100%!important;min-height:0!important}}
+@media(prefers-reduced-motion:reduce){.dc-editor-portal *{scroll-behavior:auto!important;transition:none!important}}
+@media print{.dc-editor-portal{display:none!important}}
+</style>
 <script id="doccraftAdaptiveFormsScript">
 (function(){
  const root=document.getElementById('formContent');
@@ -5417,5 +5472,66 @@ async function logoutDocCraft(){
 <script src="/static/premium_design_assistant.js?v=1" defer>
 </script>
 <script>initialiseWorkspaceRecovery();</script>
+<script id="doccraft-document-editor-script">
+let dcEditorOriginalHtml = null;
+function sanitizeDocumentEditorHtml(markup){
+  const parsed = new DOMParser().parseFromString('<div>'+String(markup||'')+'</div>','text/html');
+  const source = parsed.body.firstElementChild;
+  const allowed = new Set(['DIV','SECTION','ARTICLE','HEADER','FOOTER','H1','H2','H3','H4','P','SPAN','STRONG','B','EM','I','UL','OL','LI','PRE','BR','HR']);
+  function clean(node){
+    if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.textContent||'');
+    if(node.nodeType!==Node.ELEMENT_NODE)return null;
+    if(!allowed.has(node.tagName)){
+      const fragment=document.createDocumentFragment();
+      Array.from(node.childNodes).forEach(child=>{const safe=clean(child);if(safe)fragment.appendChild(safe);});
+      return fragment;
+    }
+    const out=document.createElement(node.tagName.toLowerCase());
+    const cls=node.getAttribute('class');
+    if(cls)out.className=cls.split(/\s+/).filter(token=>/^[a-zA-Z0-9_-]+$/.test(token)).join(' ');
+    const style=node.getAttribute('style');
+    if(style){const width=style.match(/(?:^|;)\s*width\s*:\s*(\d{1,3})%/i);if(width)out.style.width=Math.min(100,Number(width[1]))+'%';}
+    Array.from(node.childNodes).forEach(child=>{const safe=clean(child);if(safe)out.appendChild(safe);});
+    return out;
+  }
+  const cleanRoot=document.createElement('div');
+  Array.from(source?.childNodes||[]).forEach(child=>{const safe=clean(child);if(safe)cleanRoot.appendChild(safe);});
+  return cleanRoot.innerHTML;
+}
+function openDocumentEditor(mode){
+  const sheet=document.getElementById('docSheet'),portal=document.getElementById('documentEditorPortal'),canvas=document.getElementById('dcEditorCanvas');
+  if(!sheet||!portal||!canvas)return;
+  if(sheet.querySelector('.placeholder')){showToast('Generate your document first. Then you can edit and prepare it here.');return;}
+  if(portal.hidden){dcEditorOriginalHtml=sheet.innerHTML;canvas.appendChild(sheet);portal.hidden=false;document.body.style.overflow='hidden';}
+  sheet.contentEditable='true';
+  sheet.setAttribute('aria-label','Editable document. Select text and type your corrections.');
+  sheet.setAttribute('role','textbox');sheet.setAttribute('aria-multiline','true');
+  const title=document.getElementById('dcEditorTitle');
+  if(title)title.textContent=mode==='export'?'Final review before PDF export':'Edit your document';
+  requestAnimationFrame(()=>sheet.focus());
+}
+function restoreDocumentEditorToPreview(){
+  const sheet=document.getElementById('docSheet'),preview=document.querySelector('.preview-body'),portal=document.getElementById('documentEditorPortal');
+  if(!sheet||!preview||!portal)return;
+  sheet.contentEditable='false';sheet.removeAttribute('role');sheet.removeAttribute('aria-multiline');
+  preview.appendChild(sheet);portal.hidden=true;document.body.style.overflow='';
+  setMobileWorkspace('preview');
+}
+function closeDocumentEditor(saveChanges){
+  const sheet=document.getElementById('docSheet');if(!sheet)return;
+  if(!saveChanges&&dcEditorOriginalHtml!==null)sheet.innerHTML=dcEditorOriginalHtml;
+  restoreDocumentEditorToPreview();
+  if(saveChanges){state.manualDocumentHtml=sanitizeDocumentEditorHtml(sheet.innerHTML);sheet.innerHTML=state.manualDocumentHtml;scheduleWorkspaceSave();showToast('Your document edits have been saved.');}
+  else showToast('Un saved edits were discarded.');
+  dcEditorOriginalHtml=null;
+}
+function saveDocumentEditor(exportPdf){
+  const sheet=document.getElementById('docSheet');if(!sheet)return;
+  const clean=sanitizeDocumentEditorHtml(sheet.innerHTML);sheet.innerHTML=clean;state.manualDocumentHtml=clean;
+  restoreDocumentEditorToPreview();dcEditorOriginalHtml=null;scheduleWorkspaceSave();
+  if(exportPdf)downloadDocument();else showToast('Edits saved. Your document is ready for review.');
+}
+document.addEventListener('keydown',event=>{const portal=document.getElementById('documentEditorPortal');if(event.key==='Escape'&&portal&&!portal.hidden)closeDocumentEditor(false);});
+</script>
 </body>
 </html>
