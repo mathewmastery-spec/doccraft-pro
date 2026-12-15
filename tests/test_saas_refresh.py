@@ -7,14 +7,14 @@ REFRESH = ROOT / "static" / "saas_refresh.css"
 
 def test_refresh_stylesheet_is_loaded_after_existing_app_styles():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
-    assert '/static/saas_refresh.css?v=4' in html
+    assert '/static/saas_refresh.css?v=5' in html
     assert html.index('/static/saas_refresh.css?v=3') > html.index('/static/premium_templates.css')
 
 
 def test_auth_screen_uses_the_shared_refresh_stylesheet():
     html = (ROOT / "templates" / "auth.html").read_text(encoding="utf-8")
     assert '<body class="dc-saas-auth">' in html
-    assert '/static/saas_refresh.css?v=4' in html
+    assert '/static/saas_refresh.css?v=5' in html
 
 
 def test_refresh_is_additive_and_preserves_light_accessible_controls():
@@ -137,7 +137,7 @@ def test_decorative_signature_frame_is_removed_completely():
     assert "--dc-frame-teal" not in css
     assert "body::before" not in css
     assert "body::after" not in css
-    assert "/static/saas_refresh.css?v=4" in app
+    assert "/static/saas_refresh.css?v=5" in app
     assert "/static/saas_refresh.css?v=3" in auth
 
 
@@ -332,7 +332,8 @@ def test_doccraft_ai_workspace_has_compact_tools_sidebar_and_large_chat_area():
     assert "grid-template-columns:238px minmax(0,1fr)" in html
     assert "@media(max-width:760px)" in html
     assert ".dc-chat-sidebar{" in html
-    assert "flex-direction:row;align-items:center" in html
+    assert "flex-direction:column!important" in css
+    assert "dc-chat-nav>span:last-child{display:block!important}" in css
     assert 'id="messages"' in html
     assert 'id="userInput"' in html
     assert 'id="approveGenerateBtn"' in html
@@ -370,3 +371,31 @@ def test_chat_workspace_has_a_chatgpt_style_sidebar_canvas_and_composer():
     assert "grid-template-columns:252px minmax(0,1fr)" in css
     assert "border-radius:24px!important" in css
     assert "@media(max-width:760px)" in css
+
+
+def test_form_navigation_is_prominent_and_keeps_full_page_form_mode():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    css = REFRESH.read_text(encoding="utf-8")
+    assert 'data-pane-nav="form"' in html
+    assert 'class="dc-chat-nav dc-chat-form-nav"' in html
+    assert 'onclick="closeDocumentChat(true);"' in html
+    assert "body.doccraft-form-focus #pane-form" in html
+    assert "dc-chat-form-nav" in css
+
+
+def test_career_launch_has_a_visible_four_step_diagram_and_complete_intake_layout():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    css = REFRESH.read_text(encoding="utf-8")
+    assert 'class="career-flow-diagram"' in html
+    for label in ("Decode", "Map", "Identify", "Prepare"):
+        assert f">{label}<" in html
+    assert "#careerLaunchHome .career-intelligence-workspace" in css
+    assert "#careerLaunchHome .career-intake-panel" in css
+    assert "#careerLaunchHome .career-flow-node" in css
+
+
+def test_mobile_doccraft_navigation_is_a_vertical_labelled_column():
+    css = REFRESH.read_text(encoding="utf-8")
+    assert "flex-direction:column!important" in css
+    assert "dc-chat-nav>span:last-child{display:block!important}" in css
+    assert "max-height:38dvh!important" in css
