@@ -7,14 +7,14 @@ REFRESH = ROOT / "static" / "saas_refresh.css"
 
 def test_refresh_stylesheet_is_loaded_after_existing_app_styles():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
-    assert '/static/saas_refresh.css?v=6' in html
-    assert html.index('/static/saas_refresh.css?v=6') > html.index('/static/premium_templates.css')
+    assert '/static/saas_refresh.css?v=7' in html
+    assert html.index('/static/saas_refresh.css?v=7') > html.index('/static/premium_templates.css')
 
 
 def test_auth_screen_uses_the_shared_refresh_stylesheet():
     html = (ROOT / "templates" / "auth.html").read_text(encoding="utf-8")
     assert '<body class="dc-saas-auth">' in html
-    assert '/static/saas_refresh.css?v=6' in html
+    assert '/static/saas_refresh.css?v=7' in html
 
 
 def test_refresh_is_additive_and_preserves_light_accessible_controls():
@@ -137,8 +137,8 @@ def test_decorative_signature_frame_is_removed_completely():
     assert "--dc-frame-teal" not in css
     assert "body::before" not in css
     assert "body::after" not in css
-    assert "/static/saas_refresh.css?v=6" in app
-    assert "/static/saas_refresh.css?v=6" in auth
+    assert "/static/saas_refresh.css?v=7" in app
+    assert "/static/saas_refresh.css?v=7" in auth
 
 
 def test_premium_gallery_has_international_modal_layout_and_polished_previews():
