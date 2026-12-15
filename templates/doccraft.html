@@ -1797,6 +1797,64 @@ body.chat-modal-open{overflow:hidden!important}
 #creditPackages .credit-package-price{font-size:13px;font-weight:800;color:#93c5fd}
 #creditPackages .credit-package-tag{position:absolute;top:7px;right:7px;padding:3px 6px;border-radius:99px;background:rgba(16,185,129,.16);color:#6ee7b7;font-size:8px;font-weight:900;letter-spacing:.06em}
 @media(max-width:420px){ #creditPackages{grid-template-columns:repeat(2,minmax(0,1fr))}#creditPackages .credit-package-card{min-height:96px;padding:11px!important}#creditPackages .credit-package-credits{font-size:19px}}
+
+/* ChatGPT-inspired two-column workspace: compact tool rail + expansive conversation. */
+#pane-chat.is-open{background:#f5f6fb!important}
+#pane-chat.is-open .chat-window{
+  display:grid!important;grid-template-columns:238px minmax(0,1fr);flex-direction:row!important;
+  width:100%;height:100%;max-width:none;min-height:0;overflow:hidden;
+  background:#fff;border:0;border-radius:0;box-shadow:none;color:#252333;
+}
+#pane-chat .dc-chat-sidebar{
+  display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;padding:22px 14px 16px;
+  overflow-y:auto;background:#f8f7fc;border-right:1px solid #e9e5f0;color:#332c43;
+}
+.dc-chat-brand{display:flex;align-items:center;gap:10px;padding:0 9px 22px}
+.dc-chat-brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:linear-gradient(135deg,#503487,#8b6bc3);color:#fff;font-size:19px;box-shadow:0 5px 14px rgba(80,52,135,.18)}
+.dc-chat-brand strong,.dc-chat-brand small{display:block}
+.dc-chat-brand strong{font-size:14px;font-weight:850;letter-spacing:-.02em;color:#302644}
+.dc-chat-brand small{margin-top:3px;color:#8a8297;font-size:10px}
+.dc-chat-sidebar-label{padding:9px 10px 5px;color:#9a91a8;font-size:9px;font-weight:850;letter-spacing:.14em}
+.dc-chat-nav{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 9px;border:1px solid transparent;border-radius:11px;background:transparent;color:#625a70;text-align:left;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.dc-chat-nav:hover{background:#f0ecf7;color:#44335f}
+.dc-chat-nav.is-current{background:#eee8f7;border-color:#e4d9f2;color:#503487}
+.dc-chat-nav-icon{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:9px;background:#efedf4;color:#6c5b87;font-size:15px}
+.dc-chat-nav.is-current .dc-chat-nav-icon{background:#ddd1ef;color:#503487}
+.dc-chat-nav b,.dc-chat-nav small{display:block}
+.dc-chat-nav b{font-size:11px;font-weight:800;line-height:1.3}
+.dc-chat-nav small{margin-top:3px;color:#8d849b;font-size:9px;line-height:1.25}
+.dc-chat-tools-label{margin-top:10px}
+.dc-chat-sidebar-spacer{flex:1 1 auto;min-height:18px}
+.dc-chat-preview{border-color:#e7e0ef;background:#fff}
+.dc-chat-sidebar-foot{padding:13px 9px 0;border-top:1px solid #e9e5f0;color:#9a92a5;font-size:9px;line-height:1.5}
+#pane-chat .dc-chat-main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden;background:#fff}
+#pane-chat .chat-window-head{padding:16px clamp(18px,3vw,42px);flex:0 0 auto}
+#pane-chat.is-open .messages{padding:clamp(20px,3.5vh,38px) clamp(20px,5vw,72px)}
+#pane-chat.is-open .msg{max-width:900px}
+#pane-chat.is-open .msg-bubble{max-width:min(760px,calc(100% - 48px))}
+#pane-chat.is-open .chat-input-area{padding:14px clamp(18px,5vw,72px) max(14px,env(safe-area-inset-bottom))}
+#pane-chat .chat-approval{padding-inline:clamp(18px,5vw,72px)}
+@media(max-width:760px){
+  #pane-chat.is-open .chat-window{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #pane-chat .dc-chat-sidebar{
+    flex-direction:row;align-items:center;gap:5px;height:auto;min-height:66px;padding:8px 10px;
+    overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #e9e5f0;
+  }
+  .dc-chat-brand{flex:0 0 auto;padding:0 8px 0 0;margin-right:3px}
+  .dc-chat-brand-mark{width:34px;height:34px}
+  .dc-chat-brand>span:last-child,.dc-chat-sidebar-label,.dc-chat-sidebar-foot,.dc-chat-sidebar-spacer{display:none}
+  .dc-chat-nav{flex:0 0 auto;width:auto;min-width:42px;min-height:42px;justify-content:center;padding:5px}
+  .dc-chat-nav>span:last-child{display:none}
+  .dc-chat-nav-icon{width:30px;height:30px;flex-basis:30px}
+  .dc-chat-preview{margin-left:auto}
+  #pane-chat .dc-chat-main{min-height:0}
+  #pane-chat .chat-window-head{padding:11px 14px}
+  #pane-chat.is-open .messages{padding:16px 12px;gap:13px}
+  #pane-chat.is-open .msg-bubble{max-width:calc(100% - 40px)}
+  #pane-chat.is-open .chat-input-area{padding:10px 11px max(10px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.dc-chat-nav{transition:none}}
+
 </style>
 
 
@@ -2479,28 +2537,45 @@ body.doccraft-reduced-motion #dcWelcomeLoader *,body.doccraft-reduced-motion #dc
 
       <div class="tab-pane" id="pane-chat" aria-hidden="true">
         <section class="chat-window" role="dialog" aria-modal="true" aria-labelledby="chatWindowTitle">
-          <header class="chat-window-head">
-            <div class="dc-ai-heading">
-              <span class="dc-ai-mark" aria-hidden="true">✦</span>
-              <div class="dc-ai-heading-copy"><strong id="chatWindowTitle">DocCraft AI</strong><span>One useful question at a time</span></div>
-              <span class="dc-ai-live"><i aria-hidden="true"></i> Ready</span>
+          <aside class="dc-chat-sidebar" aria-label="DocCraft tools">
+            <div class="dc-chat-brand"><span class="dc-chat-brand-mark" aria-hidden="true">✦</span><span><strong>DocCraft</strong><small>AI workspace</small></span></div>
+            <div class="dc-chat-sidebar-label">WORKSPACE</div>
+            <button type="button" class="dc-chat-nav is-current" aria-current="page"><span class="dc-chat-nav-icon">✦</span><span><b>AI Chat</b><small>Write with assistance</small></span></button>
+            <button type="button" class="dc-chat-nav" onclick="closeDocumentChat(true);"><span class="dc-chat-nav-icon">☷</span><span><b>Fill a Form</b><small>Guided document details</small></span></button>
+            <button type="button" class="dc-chat-nav" onclick="closeDocumentChat(false);switchTab('work',document.querySelector('.tab-btn[aria-controls=&quot;pane-work&quot;]'))"><span class="dc-chat-nav-icon">▤</span><span><b>My Work</b><small>Saved documents</small></span></button>
+            <div class="dc-chat-sidebar-label dc-chat-tools-label">DOCUMENT TOOLS</div>
+            <button type="button" class="dc-chat-nav dc-chat-tool" onclick="openTool('resume')"><span class="dc-chat-nav-icon">▧</span><span><b>Resume &amp; CV</b><small>Professional profiles</small></span></button>
+            <button type="button" class="dc-chat-nav dc-chat-tool" onclick="openTool('cover_letter')"><span class="dc-chat-nav-icon">✉</span><span><b>Cover Letter</b><small>Applications &amp; internships</small></span></button>
+            <button type="button" class="dc-chat-nav dc-chat-tool" onclick="openTool('portfolio')"><span class="dc-chat-nav-icon">▣</span><span><b>Portfolio</b><small>Projects &amp; skills</small></span></button>
+            <button type="button" class="dc-chat-nav dc-chat-tool" onclick="openTool('org_letter')"><span class="dc-chat-nav-icon">▤</span><span><b>Formal Letters</b><small>Organisation letters</small></span></button>
+            <div class="dc-chat-sidebar-spacer"></div>
+            <button type="button" class="dc-chat-nav dc-chat-preview" onclick="closeDocumentChat(false);openDocumentEditor('preview')"><span class="dc-chat-nav-icon">▣</span><span><b>Preview &amp; Export</b><small>Review your document</small></span></button>
+            <div class="dc-chat-sidebar-foot">Your work is saved as you go.</div>
+          </aside>
+          <div class="dc-chat-main">
+            <header class="chat-window-head">
+              <div class="dc-ai-heading">
+                <span class="dc-ai-mark" aria-hidden="true">✦</span>
+                <div class="dc-ai-heading-copy"><strong id="chatWindowTitle">DocCraft AI</strong><span>One useful question at a time</span></div>
+                <span class="dc-ai-live"><i aria-hidden="true"></i> Ready</span>
+              </div>
+              <button type="button" class="chat-window-close dc-ai-minimize" onclick="closeDocumentChat(false)" aria-label="Minimise assistant. Your work is saved." title="Minimise — keep work saved"><span aria-hidden="true">⌄</span></button>
+            </header>
+            <div class="messages" id="messages" aria-live="polite">
+              <div class="msg ai-msg">
+                <div class="msg-avatar">AI</div>
+                <div class="msg-bubble" id="welcomeMsg">I’m DocCraft AI. What are we creating? Share your goal or rough notes. I’ll shape them into a clear draft, ask only for essential details, and keep your work saved as we go.</div>
+              </div>
             </div>
-            <button type="button" class="chat-window-close dc-ai-minimize" onclick="closeDocumentChat(false)" aria-label="Minimise assistant. Your work is saved." title="Minimise — keep work saved"><span aria-hidden="true">⌄</span></button>
-          </header>
-        <div class="messages" id="messages" aria-live="polite">
-          <div class="msg ai-msg">
-            <div class="msg-avatar">AI</div>
-            <div class="msg-bubble" id="welcomeMsg">I’m DocCraft AI. What are we creating? Share your goal or rough notes. I’ll shape them into a clear draft, ask only for essential details, and keep your work saved as we go.</div>
-          </div>
-        </div>
-        <div class="chat-input-area">
-          <textarea id="userInput" aria-label="Describe the document you want to create" aria-describedby="chatPromptHint" placeholder="Write a message…" rows="2"></textarea>
-          <div class="chat-prompt-hint" id="chatPromptHint"><strong>Quick tip</strong><span>Enter adds a new line · Ctrl + Enter sends</span></div>
-          <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Send message">Send <span aria-hidden="true">➤</span></button>
-        </div>
-          <div class="chat-approval" id="chatApproval" hidden>
-            <span>Review the live draft on the right. Approve when you're happy, or keep refining it here.</span>
-            <button type="button" id="approveGenerateBtn" onclick="approveAndGenerate()">Approve &amp; create final document</button>
+            <div class="chat-input-area">
+              <textarea id="userInput" aria-label="Describe the document you want to create" aria-describedby="chatPromptHint" placeholder="Write a message…" rows="2"></textarea>
+              <div class="chat-prompt-hint" id="chatPromptHint"><strong>Quick tip</strong><span>Enter adds a new line · Ctrl + Enter sends</span></div>
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Send message">Send <span aria-hidden="true">➤</span></button>
+            </div>
+            <div class="chat-approval" id="chatApproval" hidden>
+              <span>Review the live draft on the right. Approve when you're happy, or keep refining it here.</span>
+              <button type="button" id="approveGenerateBtn" onclick="approveAndGenerate()">Approve &amp; create final document</button>
+            </div>
           </div>
         </section>
       </div>
