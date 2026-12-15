@@ -414,3 +414,39 @@ body:not(.dc-saas-auth) #pane-chat .dc-chat-nav[data-pane-nav="work"].is-current
  body:not(.dc-saas-auth) #pane-chat .chat-input-area{padding:9px 12px max(12px,env(safe-area-inset-bottom))!important}
  body:not(.dc-saas-auth) #pane-chat .chat-input-area textarea{min-height:52px!important;padding:14px 15px!important}
 }
+
+
+/* Dedicated, polished form canvas: visually distinct from chat while retaining existing fields. */
+body.doccraft-form-focus #pane-form .form-scroll{background:#f5f7fb}
+body.doccraft-form-focus #formContent{width:100%;max-width:820px;margin:0 auto;padding:clamp(18px,3vw,30px);border:1px solid #e7eaf0;border-radius:20px;background:#fff;box-shadow:0 12px 38px rgba(35,48,73,.06)}
+body.doccraft-form-focus #formContent .section-sep{
+  display:flex;align-items:center;gap:10px;margin:25px 0 14px;padding:0 0 9px;
+  border-bottom:1px solid #e9edf3;color:#34445e;font-size:12px;font-weight:850;letter-spacing:.055em;text-transform:uppercase;
+}
+body.doccraft-form-focus #formContent .section-sep:first-child{margin-top:0}
+body.doccraft-form-focus #formContent .section-sep:before{content:"";width:4px;height:17px;border-radius:4px;background:linear-gradient(180deg,#5266c9,#68a4a0)}
+body.doccraft-form-focus #formContent .form-group{min-width:0;margin:0 0 15px;padding:13px 14px;border:1px solid #edf0f4;border-radius:12px;background:#fbfcfe}
+body.doccraft-form-focus #formContent .form-group:focus-within{border-color:#bdc9ed;background:#fff;box-shadow:0 0 0 3px rgba(91,111,190,.08)}
+body.doccraft-form-focus #formContent .form-group>label{display:block;margin-bottom:7px;color:#34445e;font-size:11px;font-weight:800;line-height:1.45}
+body.doccraft-form-focus #formContent .form-group input,
+body.doccraft-form-focus #formContent .form-group textarea,
+body.doccraft-form-focus #formContent .form-group select{
+  display:block;width:100%;min-width:0;min-height:43px;padding:11px 12px;
+  border:1px solid #dfe5ed;border-radius:9px;background:#fff;color:#27364c;
+  font:13px/1.5 'DM Sans',sans-serif;outline:none;box-shadow:none;
+}
+body.doccraft-form-focus #formContent .form-group textarea{min-height:92px;resize:vertical}
+body.doccraft-form-focus #formContent .form-group input:focus,
+body.doccraft-form-focus #formContent .form-group textarea:focus,
+body.doccraft-form-focus #formContent .form-group select:focus{border-color:#8295d6;box-shadow:0 0 0 3px rgba(91,111,190,.1)}
+body.doccraft-form-focus #formContent .form-group input::placeholder,
+body.doccraft-form-focus #formContent .form-group textarea::placeholder{color:#9aa5b4}
+body.doccraft-form-focus #formContent .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.doccraft-form-focus #formContent .form-hint{color:#8490a1;font-size:10px;line-height:1.5}
+body.doccraft-form-focus #formContent .form-guidance{margin:15px 0;padding:13px 15px;border:1px solid #e1e8f3;border-radius:12px;background:#f4f7fc;color:#64748b;font-size:11px;line-height:1.6}
+body.doccraft-form-focus #formContent .full-btn{width:100%;min-height:50px;margin-top:14px;border-radius:12px;font-weight:800;box-shadow:0 8px 20px rgba(74,92,177,.16)}
+@media(max-width:640px){
+ body.doccraft-form-focus #formContent{padding:14px;border-radius:15px}
+ body.doccraft-form-focus #formContent .form-row{grid-template-columns:minmax(0,1fr);gap:0}
+ body.doccraft-form-focus #formContent .form-group{padding:11px;margin-bottom:11px}
+}
