@@ -5649,8 +5649,8 @@ document.addEventListener('keydown',event=>{const portal=document.getElementById
 #pane-chat .dc-ai-mark{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(145deg,#eee8fb,#e7f0ff);color:#6245a5;font-size:20px}
 #pane-chat .dc-ai-heading-copy{min-width:0}
 #pane-chat .dc-ai-heading-copy strong{display:block;font-size:16px;font-weight:850;letter-spacing:-.035em;color:#29243a}
-#pane-chat .dc-ai-heading-copy span{display:block;margin-top:2px;font-size:11px;color:#777183}
-#pane-chat .dc-ai-live{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:5px 9px;border:1px solid #e5e0ed;border-radius:999px;background:#fbfaff;color:#766c84;font-size:10px;font-weight:700}
+#pane-chat .chat-window-head .dc-ai-heading-copy span{display:block;margin-top:2px;font-size:11px;color:#777183}
+#pane-chat .chat-window-head .dc-ai-live{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;padding:5px 9px;border:1px solid #e5e0ed;border-radius:999px;background:#fbfaff;color:#766c84;font-size:10px;font-weight:700}
 #pane-chat .dc-ai-live i{width:7px;height:7px;border-radius:50%;background:#26a879;box-shadow:0 0 0 3px rgba(38,168,121,.1)}
 #pane-chat .dc-ai-minimize{display:grid;place-items:center;font-size:0}
 #pane-chat .dc-ai-minimize span{font-size:25px;line-height:1;transform:translateY(-2px)}
@@ -5679,7 +5679,7 @@ document.addEventListener('keydown',event=>{const portal=document.getElementById
     align-items:end;gap:7px!important;padding:8px 10px max(9px,env(safe-area-inset-bottom))!important;
   }
   #pane-chat.is-open .chat-input-area textarea#userInput{
-    grid-column:1;grid-row:1;min-height:48px!important;max-height:26dvh!important;
+    grid-column:1!important;grid-row:1!important;min-height:48px!important;max-height:26dvh!important;
     width:100%;padding:12px 13px!important;border-radius:14px!important;
     font-size:16px!important;line-height:1.45!important;
   }
