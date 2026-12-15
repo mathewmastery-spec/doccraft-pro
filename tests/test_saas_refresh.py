@@ -138,7 +138,7 @@ def test_decorative_signature_frame_is_removed_completely():
     assert "body::before" not in css
     assert "body::after" not in css
     assert "/static/saas_refresh.css?v=6" in app
-    assert "/static/saas_refresh.css?v=3" in auth
+    assert "/static/saas_refresh.css?v=6" in auth
 
 
 def test_premium_gallery_has_international_modal_layout_and_polished_previews():
