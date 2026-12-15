@@ -195,3 +195,32 @@ def test_career_launch_cl_mark_remains_visible_after_theme_overrides():
     assert '<span>CL</span>' in html
     assert 'Keep the Career Launch “CL” identity visible' in html
     assert '.career-hero-mark span{display:block!important;background:none!important;color:#4b328d!important' in html
+
+
+def test_mobile_experience_includes_file_and_choice_controls_in_guided_form():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert "const controlsSelector='input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]),textarea,select';" in html
+    assert 'input[type="file"]' in html
+    assert 'input[type="checkbox"]' in html
+    assert 'input[type="radio"]' in html
+
+
+def test_mobile_writing_preview_and_editor_have_responsive_layout_rules():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="doccraft-international-mobile-experience"' in html
+    for selector in (
+        '#pane-chat.is-open .messages',
+        '#pane-chat.is-open .msg-bubble',
+        '#pane-chat.is-open .chat-input-area textarea',
+        '.preview-actions button',
+        '.dc-editor-canvas #docSheet',
+        '#formContent.dc-mobile-form-mode .dc-mobile-form-footer',
+    ):
+        assert selector in html
+
+
+def test_my_work_menu_uses_compact_icon_led_heading():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'class="workspace-nav-library-icon"' in html
+    assert '<h3>My Work</h3>' in html
+    assert '<p>Your saved documents</p>' in html
