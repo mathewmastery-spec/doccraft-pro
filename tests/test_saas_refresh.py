@@ -93,6 +93,8 @@ def test_opening_a_saved_workspace_restores_cloud_copy_without_dialog_or_fake_ta
 
 def test_my_work_is_inside_more_menu_without_a_duplicate_navigation_tab():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert '.workspace-more-label{font-family:"Caveat",cursive;font-size:22px;font-weight:700;line-height:1;color:var(--text2)!important;' in html
+    assert ".workspace-nav-trigger:hover .workspace-more-label" in html
     assert 'id="myWorkTrigger"' not in html
     assert 'id="savedWorkspacesDialog"' not in html
     assert 'id="workspaceNavMenu"' in html
