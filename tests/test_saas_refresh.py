@@ -224,3 +224,29 @@ def test_my_work_menu_uses_compact_icon_led_heading():
     assert 'class="workspace-nav-library-icon"' in html
     assert '<h3>My Work</h3>' in html
     assert '<p>Your saved documents</p>' in html
+
+
+def test_doccraft_ai_uses_compact_professional_header_and_minimize_action():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="chatWindowTitle">DocCraft AI</strong>' in html
+    assert 'Create · refine · finish' in html
+    assert 'Minimise assistant. Your work is saved.' in html
+    assert 'closeDocumentChat(false)' in html
+    assert 'scheduleWorkspaceSave();' in html
+
+
+def test_mobile_ai_composer_does_not_open_keyboard_until_user_taps():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert "if (open) {" in html
+    assert "composer?.blur();" in html
+    assert "input.blur();" in html
+    assert '#pane-chat.is-open .chat-prompt-hint{display:none!important}' in html
+    assert '#pane-chat.is-open .chat-input-area textarea#userInput' in html
+
+
+def test_ai_chat_remains_full_screen_and_guided_followups_fit_mobile():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="doccraft-ai-focus-workspace"' in html
+    assert '#pane-chat.is-open .messages{flex:1 1 0;min-height:0' in html
+    assert '#pane-chat .guided-form-page input' in html
+    assert '#pane-chat .guided-reply-options{display:grid' in html
