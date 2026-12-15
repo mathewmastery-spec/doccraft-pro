@@ -7,14 +7,14 @@ REFRESH = ROOT / "static" / "saas_refresh.css"
 
 def test_refresh_stylesheet_is_loaded_after_existing_app_styles():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
-    assert '/static/saas_refresh.css?v=2' in html
-    assert html.index('/static/saas_refresh.css?v=2') > html.index('/static/premium_templates.css')
+    assert '/static/saas_refresh.css?v=3' in html
+    assert html.index('/static/saas_refresh.css?v=3') > html.index('/static/premium_templates.css')
 
 
 def test_auth_screen_uses_the_shared_refresh_stylesheet():
     html = (ROOT / "templates" / "auth.html").read_text(encoding="utf-8")
     assert '<body class="dc-saas-auth">' in html
-    assert '/static/saas_refresh.css?v=2' in html
+    assert '/static/saas_refresh.css?v=3' in html
 
 
 def test_refresh_is_additive_and_preserves_light_accessible_controls():
@@ -165,7 +165,7 @@ def test_first_impression_explains_the_value_and_ai_workflow():
     assert "move with confidence." in html
     assert "review your draft" in html
     assert "I’m DocCraft AI." in html
-    assert "one useful question at a time" in html
+    assert "One useful question at a time" in html
     assert "DocCraft Care · AI assistance" in html
     assert "doccraft-living-headline-script" not in html
     assert 'class="hero-achievement-image"' in html
@@ -252,7 +252,7 @@ def test_doccraft_care_is_accessible_from_more_without_an_in_workspace_card():
 def test_doccraft_ai_uses_compact_professional_header_and_minimize_action():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
     assert 'id="chatWindowTitle">DocCraft AI</strong>' in html
-    assert 'Create · refine · finish' in html
+    assert 'One useful question at a time' in html
     assert 'Minimise assistant. Your work is saved.' in html
     assert 'closeDocumentChat(false)' in html
     assert 'scheduleWorkspaceSave();' in html
