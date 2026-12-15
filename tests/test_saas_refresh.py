@@ -8,7 +8,7 @@ REFRESH = ROOT / "static" / "saas_refresh.css"
 def test_refresh_stylesheet_is_loaded_after_existing_app_styles():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
     assert '/static/saas_refresh.css?v=5' in html
-    assert html.index('/static/saas_refresh.css?v=3') > html.index('/static/premium_templates.css')
+    assert html.index('/static/saas_refresh.css?v=5') > html.index('/static/premium_templates.css')
 
 
 def test_auth_screen_uses_the_shared_refresh_stylesheet():
@@ -323,6 +323,7 @@ def test_operation_loaders_use_distinct_states_for_generation_workspaces_and_exp
 
 def test_doccraft_ai_workspace_has_compact_tools_sidebar_and_large_chat_area():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    css = REFRESH.read_text(encoding="utf-8")
     assert 'class="dc-chat-sidebar" aria-label="DocCraft tools"' in html
     assert 'class="dc-chat-main"' in html
     assert 'class="dc-chat-nav is-current"' in html
