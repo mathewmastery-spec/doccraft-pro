@@ -2374,13 +2374,17 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
       <div class="tab-pane" id="pane-chat" aria-hidden="true">
         <section class="chat-window" role="dialog" aria-modal="true" aria-labelledby="chatWindowTitle">
           <header class="chat-window-head">
-            <div><strong id="chatWindowTitle">DocCraft AI Assistant</strong><span>Let’s understand your goal before creating the document.</span></div>
-            <button type="button" class="chat-window-close" onclick="closeDocumentChat()" aria-label="Close AI chat">×</button>
+            <div class="dc-ai-heading">
+              <span class="dc-ai-mark" aria-hidden="true">✦</span>
+              <div class="dc-ai-heading-copy"><strong id="chatWindowTitle">DocCraft AI</strong><span>Create · refine · finish</span></div>
+              <span class="dc-ai-live"><i aria-hidden="true"></i> Ready</span>
+            </div>
+            <button type="button" class="chat-window-close dc-ai-minimize" onclick="closeDocumentChat(false)" aria-label="Minimise assistant. Your work is saved." title="Minimise — keep work saved"><span aria-hidden="true">⌄</span></button>
           </header>
         <div class="messages" id="messages" aria-live="polite">
           <div class="msg ai-msg">
             <div class="msg-avatar">AI</div>
-            <div class="msg-bubble" id="welcomeMsg">I’m DocCraft AI. Tell me what you’re creating and what information you already have. I’ll organise it, ask one useful question at a time, and build a working draft you can review before final generation. Rough notes are welcome—you can skip details you don’t know.</div>
+            <div class="msg-bubble" id="welcomeMsg">I’m DocCraft AI. What are we creating? Share your goal or rough notes. I’ll shape them into a clear draft, ask only for essential details, and keep your work saved as we go.</div>
           </div>
         </div>
         <div class="chat-input-area">
@@ -3088,13 +3092,18 @@ function switchTab(pane, btn) {
     chatPane.classList.toggle('is-open', open);
     chatPane.setAttribute('aria-hidden', String(!open));
     document.body.classList.toggle('chat-modal-open', open);
-    if (open) setTimeout(() => document.getElementById('userInput')?.focus(), 50);
+    if (open) {
+       const composer = document.getElementById('userInput');
+       composer?.blur();
+     }
   }
 }
 
 function closeDocumentChat(returnToForm) {
   const chatPane = document.getElementById('pane-chat');
   if (!chatPane) return;
+  document.getElementById('userInput')?.blur();
+  if (typeof scheduleWorkspaceSave === 'function') scheduleWorkspaceSave();
   chatPane.classList.remove('is-open', 'active');
   chatPane.setAttribute('aria-hidden', 'true');
   if (chatPane.__doccraftHomeParent) {
@@ -3979,6 +3988,7 @@ async function sendMessage(selectedAnswer) {
   if (!msg) return;
   addMsg(msg, 'user');
   input.value = '';
+  input.blur();
   const previousGuidance = document.getElementById('guidedReply');
   if (previousGuidance) previousGuidance.remove();
   const btn = document.getElementById('sendBtn');
@@ -4006,6 +4016,7 @@ async function sendMessage(selectedAnswer) {
     });
     const json = await res.json();
     removeSpinner();
+    input.blur();
     if (!res.ok || !json.success) throw new Error(json.error || 'The AI assistant is temporarily unavailable. Please try again.');
     const reply = String(json.reply || 'I could not prepare a reply. Please try again.');
     documentChatHistory.push({ role: 'assistant', content: reply });
@@ -5629,6 +5640,74 @@ document.addEventListener('keydown',event=>{const portal=document.getElementById
   .preview-actions button,.preview-actions .btn{flex-basis:100%}
   .tools-grid,.template-grid,.premium-template-grid{grid-template-columns:minmax(0,1fr)}
   .dc-editor-footer button{font-size:9px}
+}
+</style>
+<style id="doccraft-ai-focus-workspace">
+/* AI is the work surface: compact identity, full-height conversation, focused composer. */
+#pane-chat.is-open .chat-window-head{min-height:66px;padding:12px clamp(14px,3vw,38px)}
+#pane-chat .dc-ai-heading{display:flex;align-items:center;gap:11px;min-width:0}
+#pane-chat .dc-ai-mark{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(145deg,#eee8fb,#e7f0ff);color:#6245a5;font-size:20px}
+#pane-chat .dc-ai-heading-copy{min-width:0}
+#pane-chat .dc-ai-heading-copy strong{display:block;font-size:16px;font-weight:850;letter-spacing:-.035em;color:#29243a}
+#pane-chat .dc-ai-heading-copy span{display:block;margin-top:2px;font-size:11px;color:#777183}
+#pane-chat .dc-ai-live{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:5px 9px;border:1px solid #e5e0ed;border-radius:999px;background:#fbfaff;color:#766c84;font-size:10px;font-weight:700}
+#pane-chat .dc-ai-live i{width:7px;height:7px;border-radius:50%;background:#26a879;box-shadow:0 0 0 3px rgba(38,168,121,.1)}
+#pane-chat .dc-ai-minimize{display:grid;place-items:center;font-size:0}
+#pane-chat .dc-ai-minimize span{font-size:25px;line-height:1;transform:translateY(-2px)}
+#pane-chat.is-open .messages{flex:1 1 0;min-height:0;padding:clamp(14px,2.5vh,28px) clamp(14px,7vw,100px)}
+#pane-chat.is-open .messages:empty:before{content:"Your conversation will appear here.";margin:auto;color:#898294;font-size:13px}
+#pane-chat.is-open .chat-input-area{gap:10px}
+#pane-chat.is-open .chat-prompt-hint{max-width:145px;font-size:10px}
+#pane-chat.is-open .chat-prompt-hint strong{font-size:10px}
+#pane-chat.is-open .chat-input-area textarea#userInput{min-height:58px;max-height:180px;resize:none}
+#pane-chat .guided-reply{width:min(100%,940px);margin:4px auto 8px}
+#pane-chat .guided-form-page{min-height:0}
+@media(max-width:700px){
+  #pane-chat.is-open .chat-window{height:100dvh;height:100svh}
+  #pane-chat.is-open .chat-window-head{min-height:58px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+  #pane-chat .dc-ai-mark{width:32px;height:32px;flex-basis:32px;border-radius:10px;font-size:17px}
+  #pane-chat .dc-ai-heading{gap:8px}
+  #pane-chat .dc-ai-heading-copy strong{font-size:14px}
+  #pane-chat .dc-ai-heading-copy span{font-size:10px}
+  #pane-chat .dc-ai-live{margin-left:3px;padding:4px 7px;font-size:9px}
+  #pane-chat .dc-ai-minimize{width:38px;height:38px;flex-basis:38px;border-radius:11px}
+  #pane-chat.is-open .messages{padding:12px 10px 14px;gap:11px}
+  #pane-chat.is-open .msg{max-width:100%;width:100%}
+  #pane-chat.is-open .msg-bubble{font-size:14px;line-height:1.62}
+  #pane-chat.is-open .chat-input-area{
+    display:grid!important;grid-template-columns:minmax(0,1fr) 48px!important;
+    align-items:end;gap:7px!important;padding:8px 10px max(9px,env(safe-area-inset-bottom))!important;
+  }
+  #pane-chat.is-open .chat-input-area textarea#userInput{
+    grid-column:1;grid-row:1;min-height:48px!important;max-height:26dvh!important;
+    width:100%;padding:12px 13px!important;border-radius:14px!important;
+    font-size:16px!important;line-height:1.45!important;
+  }
+  #pane-chat.is-open .chat-prompt-hint{display:none!important}
+  #pane-chat.is-open .chat-input-area .send-btn{
+    grid-column:2;grid-row:1;width:48px;min-width:48px;height:48px;min-height:48px;
+    padding:0;border-radius:14px;font-size:0;
+  }
+  #pane-chat.is-open .chat-input-area .send-btn span{font-size:17px}
+  #pane-chat.is-open .chat-approval{padding:9px 11px;gap:8px;align-items:stretch;flex-direction:column}
+  #pane-chat.is-open .chat-approval span{font-size:11px;line-height:1.4}
+  #pane-chat.is-open .chat-approval button{width:100%;white-space:normal}
+  #pane-chat .guided-reply{margin:3px auto 6px;padding:12px}
+  #pane-chat .guided-reply-top{gap:7px;flex-wrap:wrap}
+  #pane-chat .guided-form-wizard{padding:8px 0}
+  #pane-chat .guided-form-page{gap:8px}
+  #pane-chat .guided-form-page input:not([type=checkbox]):not([type=radio]),
+  #pane-chat .guided-form-page textarea,#pane-chat .guided-form-page select{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
+  #pane-chat .guided-choice-list{grid-template-columns:1fr;gap:6px}
+  #pane-chat .guided-choice{min-height:44px;padding:9px 10px}
+  #pane-chat .guided-form-navigation{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #pane-chat .guided-form-navigation button{min-width:0;min-height:44px;padding:8px;font-size:11px}
+  #pane-chat .guided-reply-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #pane-chat .guided-reply-options button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+  #pane-chat .dc-ai-live{display:none}
+  #pane-chat .guided-reply-options{grid-template-columns:1fr}
 }
 </style>
 </body>
