@@ -255,7 +255,10 @@ def test_form_mode_takes_over_the_workspace_and_hides_distractions():
     assert "doccraft-form-focus" in html
     assert "pane === 'form'" in html
     assert "tool === 'cover_letter' || tool === 'org_letter'" in html
-    assert "body.doccraft-form-focus .navbar{display:none!important}" in html
+    assert "body.doccraft-form-focus .navbar{display:flex!important" in html
+    assert "body.doccraft-form-focus .navbar>.nav-workspaces{display:flex!important" in html
+    assert 'data-mode-choice="career"' in html
+    assert "document.body.classList.remove('doccraft-form-focus')" in html
     assert "body.doccraft-form-focus .right-panel" in html
     assert "body.doccraft-form-focus #pane-form.active{display:flex!important}" in html
     assert "overscroll-behavior:contain" in html
