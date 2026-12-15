@@ -168,3 +168,23 @@ def test_first_impression_explains_the_value_and_ai_workflow():
     assert "doccraft-living-headline-script" not in html
     assert 'class="hero-achievement-image"' in html
     assert 'https://images.openai.com/static-rsc-4/vnsngBj5ETlC8htEus46wFp_548DilhiskvmtblL3xTyfxNNqUds32dMgVfGeXGnWpl_I4N2lr7I1G_ZQWiI79i2zbTHk08uWMl922NTizXP7PmwJqwRgwdjTcatfd-ZIr-KbO1zA6XCacxXfoLmk9QuzlSZSUqTti_qEDs22iE?purpose=inline' in html
+
+
+def test_document_review_and_export_open_an_editable_portal():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="documentEditorPortal"' in html
+    assert 'id="dcEditorCanvas"' in html
+    assert "openDocumentEditor('preview')" in html
+    assert "openDocumentEditor('export')" in html
+    assert "sheet.contentEditable='true'" in html
+    assert "function saveDocumentEditor(exportPdf)" in html
+    assert "manualDocumentHtml" in html
+    assert "sanitizeDocumentEditorHtml" in html
+
+
+def test_cover_letter_type_selector_is_explicitly_shown_and_labelled():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="clTypePills"' in html
+    assert 'Cover letter type' in html
+    assert "clTypePills.hidden = tool !== 'cover_letter'" in html
+    assert "clTypePills.style.display = tool === 'cover_letter' ? 'flex' : 'none'" in html
