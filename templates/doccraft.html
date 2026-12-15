@@ -18,7 +18,7 @@
 <meta name="description" content="Create professional CVs, resumes, portfolios, and letters with DocCraft Pro. Design documents, preview templates, copy content, and print or save as PDF.">
 <meta name="theme-color" content="#f7f7f0">
 <link rel="stylesheet" href="/static/premium_templates.css?v=1">
-<link rel="stylesheet" href="/static/saas_refresh.css?v=3">
+<link rel="stylesheet" href="/static/saas_refresh.css?v=4">
 <link rel="manifest" href="/static/manifest.json">
 <link rel="apple-touch-icon" href="/static/doccraft-icon.svg">
 <meta property="og:title" content="DocCraft Pro — Student Document Studio">
@@ -105,7 +105,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .workspace-nav-settings small{margin-top:3px;color:var(--text3);font-size:10px}
 .workspace-nav-settings label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
 body.doccraft-reduced-motion *,body.doccraft-reduced-motion *::before,body.doccraft-reduced-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-.nav-tools[data-mode="career"]>.nav-tool{display:none}
+.nav-tools[data-mode="career"]>.nav-tool,.nav-tools[data-mode="launch"]>.nav-tool{display:none}
 .workspace-home-enter{animation:workspaceHomeEnter .48s cubic-bezier(.2,.75,.25,1) both}
 @keyframes workspaceHomeEnter{from{opacity:.35;transform:translateY(9px) scale(.996);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 .workspace-discovery{position:fixed;right:22px;bottom:96px;z-index:120;max-height:calc(100dvh - 120px);overflow:auto;display:flex;align-items:center;gap:12px;width:min(355px,calc(100vw - 32px));padding:14px 15px;border:1px solid rgba(96,165,250,.3);border-radius:17px;background:linear-gradient(135deg,color-mix(in srgb,var(--surface) 94%,#2563eb 6%),var(--surface2));box-shadow:0 16px 48px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px);color:var(--text);transition:transform .25s ease,opacity .25s ease,border-color .25s ease}
@@ -2279,6 +2279,7 @@ body.doccraft-reduced-motion #dcWelcomeLoader *,body.doccraft-reduced-motion #dc
     <div class="workspace-switcher" role="group" aria-label="Choose your space">
       <button type="button" class="workspace-choice is-active" data-mode-choice="documents" aria-pressed="true" onclick="selectWorkspace('documents')"><span class="workspace-choice-mark">▤</span><span>Active</span></button>
       <button type="button" class="workspace-choice workspace-choice-explore" data-mode-choice="career" aria-pressed="false" onclick="selectWorkspace('career')"><span class="workspace-choice-mark">✧</span><span>Exploration</span><i class="workspace-live-dot" aria-hidden="true"></i></button>
+      <button type="button" class="workspace-choice workspace-choice-launch" data-mode-choice="launch" aria-pressed="false" onclick="selectWorkspace('launch')"><span class="workspace-choice-mark">↗</span><span>Career Launch</span></button>
     </div>
     <button type="button" class="nav-tool workspace-nav-trigger" id="workspaceNavTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="workspaceNavMenu" onclick="toggleWorkspaceMenu()"><span class="workspace-more-label">More</span> <span class="workspace-chevron" aria-hidden="true">⌄</span></button>
     <div class="workspace-nav-menu workspace-nav-panel" id="workspaceNavMenu" hidden aria-label="Account, workspaces and assistance">
@@ -3048,7 +3049,7 @@ try {
 function selectWorkspace(mode) {
   document.body.classList.remove('doccraft-form-focus');
   closeWorkspaceMenu();
-  const nextMode = mode === 'career' ? 'career' : 'documents';
+  const nextMode = ['career', 'launch'].includes(mode) ? mode : 'documents';
   const home = document.getElementById('homeScreen');
   const app = document.getElementById('appScreen');
   if (home) home.style.display = '';
@@ -3079,7 +3080,7 @@ function restoreWorkspaceDiscovery() {
 function syncWorkspaceDiscovery() {
   const card = document.getElementById('workspaceDiscovery');
   const tab = document.getElementById('workspaceDiscoveryMinimized');
-  const active = state.workspaceMode !== 'career' && document.getElementById('homeScreen')?.style.display !== 'none';
+  const active = state.workspaceMode === 'documents' && document.getElementById('homeScreen')?.style.display !== 'none';
   let minimized = false;
   try { minimized = localStorage.getItem('doccraftDiscoveryMinimized') === 'true'; } catch (_) {}
   if (card) card.hidden = !active || minimized;
@@ -3102,7 +3103,7 @@ document.addEventListener('keydown', event => {
 });
 
 function switchProductMode(mode) {
-  const nextMode = mode === 'career' ? 'career' : 'documents';
+  const nextMode = ['career', 'launch'].includes(mode) ? mode : 'documents';
   const changed = state.workspaceMode !== nextMode;
   state.workspaceMode = nextMode;
   if (nextMode === 'documents') {
@@ -3114,7 +3115,7 @@ function switchProductMode(mode) {
   const potentialHome = document.getElementById('potentialLabHome');
   if (documentHome) documentHome.hidden = nextMode !== 'documents';
   if (potentialHome) potentialHome.hidden = nextMode !== 'career';
-  if (careerHome) careerHome.hidden = true;
+  if (careerHome) careerHome.hidden = nextMode !== 'launch';
   document.querySelectorAll('[data-mode-choice]').forEach(button => {
     const active = button.dataset.modeChoice === nextMode;
     button.classList.toggle('is-active', active);
@@ -3122,7 +3123,7 @@ function switchProductMode(mode) {
   });
   const navTools = document.getElementById('navTools');
   if (navTools) navTools.dataset.mode = nextMode;
-  const visibleHome = nextMode === 'career' ? potentialHome : documentHome;
+  const visibleHome = nextMode === 'career' ? potentialHome : (nextMode === 'launch' ? careerHome : documentHome);
   if (changed && visibleHome && !document.body.classList.contains('doccraft-reduced-motion') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     visibleHome.classList.remove('workspace-home-enter');
     void visibleHome.offsetWidth;
@@ -3144,7 +3145,7 @@ function showHome() {
 }
 
 function returnToWorkspaceHome() {
-  if (state.careerLaunchActive && state.workspaceMode === 'career') returnToCareerLaunch();
+  if (state.careerLaunchActive && state.workspaceMode === 'launch') returnToCareerLaunch();
   else showHome();
 }
 
@@ -3152,8 +3153,8 @@ function returnToCareerLaunch() {
   if (!state.careerLaunchBrief) return showHome();
   document.getElementById('appScreen').style.display = 'none';
   document.getElementById('homeScreen').style.display = '';
-  state.workspaceMode = 'career';
-  switchProductMode('career');
+  state.workspaceMode = 'launch';
+  switchProductMode('launch');
   const potentialHome = document.getElementById('potentialLabHome');
   const careerHome = document.getElementById('careerLaunchHome');
   if (potentialHome) potentialHome.hidden = true;
@@ -3452,7 +3453,7 @@ function captureCareerLaunchBrief() {
 
 function startCareerResume() {
   if (!captureCareerLaunchBrief()) return;
-  state.workspaceMode = 'career';
+  state.workspaceMode = 'launch';
   state.careerLaunchActive = true;
   documentChatHistory = [];
   guidedQuestionCount = 0;
@@ -3477,7 +3478,7 @@ function startCareerResume() {
 function startCareerCoverLetter() {
   if (!captureCareerLaunchBrief()) return;
   const brief = state.careerLaunchBrief;
-  state.workspaceMode = 'career';
+  state.workspaceMode = 'launch';
   state.careerLaunchActive = true;
   state.clType = brief.opportunityType === 'internship' ? 'internship' : (brief.opportunityType === 'scholarship' ? 'scholarship' : 'job');
   openTool('cover_letter', true);
