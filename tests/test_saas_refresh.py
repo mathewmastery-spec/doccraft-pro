@@ -188,3 +188,10 @@ def test_cover_letter_type_selector_is_explicitly_shown_and_labelled():
     assert 'Cover letter type' in html
     assert "clTypePills.hidden = tool !== 'cover_letter'" in html
     assert "clTypePills.style.display = tool === 'cover_letter' ? 'flex' : 'none'" in html
+
+
+def test_career_launch_cl_mark_remains_visible_after_theme_overrides():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert '<span>CL</span>' in html
+    assert 'Keep the Career Launch “CL” identity visible' in html
+    assert '.career-hero-mark span{display:block!important;background:none!important;color:#4b328d!important' in html
