@@ -4068,6 +4068,7 @@ async function approveAndGenerate() {
         if (balanceValue) balanceValue.textContent = String(json.wallet_balance) + ' credits';
       }
       if (json.data && typeof json.data === 'object') {
+        state.manualDocumentHtml = null;
         if (state.tool === 'resume') { state.resume = { ...state.resume, ...json.data }; renderResume(state.resume); }
         else if (state.tool === 'portfolio') { state.portfolio = { ...state.portfolio, ...json.data }; renderPortfolio(state.portfolio); }
         else if (state.tool === 'cover_letter') { state.letter = json.data.full_letter || json.data.letter_text || ''; state.letterSubject = json.data.subject || ''; renderLetter(state.letter, state.letterSubject); }
@@ -4240,6 +4241,7 @@ async function buildFromForm() {
   };
   const access = await authorizeLocalDocument(state.subType || 'resume', state.resume);
   if (!access.success) return;
+  state.manualDocumentHtml = null;
   renderResume(state.resume);
   setPreviewAccess(access.preview_only);
   showGeneratedDocumentOnMobile();
@@ -4282,6 +4284,7 @@ async function buildPortfolioFromForm() {
   state.portfolio = { name: v('pf_name'), title: v('pf_title'), bio: v('pf_bio'), contact: { email: v('pf_email'), github: v('pf_github'), linkedin: v('pf_linkedin') }, skills, projects, education, achievements, additional_tips: readDocumentTips() };
   const access = await authorizeLocalDocument('portfolio', state.portfolio);
   if (!access.success) return;
+  state.manualDocumentHtml = null;
   renderPortfolio(state.portfolio);
   appendDocumentTipsToPreview(state.portfolio.additional_tips);
   setPreviewAccess(access.preview_only);
@@ -4310,7 +4313,10 @@ async function generateCoverLetter() {
     if (res.ok && json.success) {
       const letter = json.data?.full_letter || json.data?.letter_text || '';
       if (!letter) throw new Error('The AI returned an empty letter. Please retry.');
-      renderLetter(letter, json.data?.subject || '');
+      state.manualDocumentHtml = null;
+      state.letter = letter;
+      state.letterSubject = json.data?.subject || '';
+      renderLetter(letter, state.letterSubject);
       showQualityNotes(json.data);
       setPreviewAccess(json.preview_only);
       showGeneratedDocumentOnMobile();
@@ -4340,7 +4346,10 @@ async function generateOrgLetter() {
     if (res.ok && json.success) {
       const letter = json.data?.full_letter || json.data?.letter_text || '';
       if (!letter) throw new Error('The AI returned an empty letter. Please retry.');
-      renderOrgLetter(letter, json.data?.subject || '');
+      state.manualDocumentHtml = null;
+      state.orgLetter = letter;
+      state.orgLetterSubject = json.data?.subject || '';
+      renderOrgLetter(state.orgLetter, state.orgLetterSubject);
       showQualityNotes(json.data);
       setPreviewAccess(json.preview_only);
       showGeneratedDocumentOnMobile();
@@ -4363,6 +4372,7 @@ let liveDraftData = null;
 let liveDraftToken = null;
 function renderLiveDocumentDraft(draft) {
   if (!draft || typeof draft !== 'object') return;
+  state.manualDocumentHtml = null;
   liveDraftData = JSON.parse(JSON.stringify(draft));
   liveDraftActive = true;
   const banner = document.getElementById('liveDraftBanner');
