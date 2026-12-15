@@ -296,3 +296,26 @@ def test_ai_chat_remains_full_screen_and_guided_followups_fit_mobile():
     assert '#pane-chat.is-open .messages{flex:1 1 0;min-height:0' in html
     assert '#pane-chat .guided-form-page input' in html
     assert '#pane-chat .guided-reply-options{display:grid' in html
+
+
+def test_branded_welcome_loader_is_accessible_and_has_a_safe_failsafe():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="dcWelcomeLoader"' in html
+    assert 'Your next chapter starts here.' in html
+    assert 'Preparing your creative workspace.' in html
+    assert "DOMContentLoaded" in html
+    assert "window.setTimeout(hide,6500)" in html
+    assert 'id="doccraft-motion-loading-system"' in html
+
+
+def test_operation_loaders_use_distinct_states_for_generation_workspaces_and_exploration():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'id="dcOperationLoader"' in html
+    assert "data-kind=\"generate\"" in html
+    assert "Crafting your document" in html
+    assert "Opening your workspace" in html
+    assert "Preparing your discovery space" in html
+    assert "window.fetch=function(input,init)" in html
+    assert "return result.finally(finish)" in html
+    assert "prefers-reduced-motion:reduce" in html
+    assert "doccraft-reduced-motion" in html

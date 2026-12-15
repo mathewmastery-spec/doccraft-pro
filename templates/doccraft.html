@@ -2155,8 +2155,53 @@ body.doccraft-form-focus .career-session-banner{flex:0 0 auto}
  body.doccraft-form-focus #pane-form .form-scroll{padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
 }
 </style>
+
+<style id="doccraft-motion-loading-system">
+#dcWelcomeLoader,#dcOperationLoader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 18% 12%,rgba(118,91,196,.17),transparent 38%),radial-gradient(ellipse at 84% 82%,rgba(75,132,171,.13),transparent 42%),rgba(248,249,244,.97);backdrop-filter:blur(18px);opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
+#dcWelcomeLoader[hidden],#dcOperationLoader[hidden]{display:none!important}
+#dcWelcomeLoader.is-leaving,#dcOperationLoader.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.dc-loader-card{width:min(460px,100%);padding:clamp(25px,5vw,42px);border:1px solid rgba(115,105,164,.17);border-radius:27px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,246,255,.91));box-shadow:0 28px 90px rgba(51,49,91,.13),inset 0 1px 0 #fff;text-align:center;color:#29354a}
+.dc-loader-brand{display:inline-flex;align-items:center;gap:9px;margin-bottom:30px;font-size:13px;font-weight:850;letter-spacing:.01em}
+.dc-loader-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#5c55ca,#9471d2);color:#fff;font:800 18px Georgia,serif;box-shadow:0 8px 20px rgba(92,85,202,.25)}
+.dc-loader-art{position:relative;width:150px;height:130px;margin:0 auto 24px;display:grid;place-items:center}
+.dc-loader-orbit{position:absolute;width:112px;height:112px;border:1px solid rgba(111,91,190,.22);border-radius:50%;animation:dcOrbit 5s linear infinite}
+.dc-loader-orbit:before,.dc-loader-orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#9275d7;box-shadow:0 0 18px rgba(146,117,215,.6)}
+.dc-loader-orbit:before{top:10px;left:13px}.dc-loader-orbit:after{right:2px;bottom:22px;width:6px;height:6px;background:#73a8a1}
+.dc-loader-core{position:relative;display:grid;place-items:center;width:72px;height:86px;border:1px solid #e6e1f3;border-radius:14px;background:linear-gradient(155deg,#fff,#f0edfb);box-shadow:0 13px 28px rgba(80,72,135,.13);transform:rotate(-5deg);animation:dcFloat 2.8s ease-in-out infinite}
+.dc-loader-core:before{content:"";width:32px;height:4px;margin-top:-15px;border-radius:5px;background:#8e7bd0;box-shadow:0 12px 0 #d7d2e9,0 24px 0 #d7d2e9,0 36px 0 #d7d2e9}
+.dc-loader-spark{position:absolute;right:16px;top:13px;color:#c39b48;font-size:21px;animation:dcSpark 1.8s ease-in-out infinite}
+.dc-loader-title{font:600 clamp(23px,4vw,29px)/1.15 'Playfair Display',Georgia,serif;letter-spacing:-.025em;color:#293d35}
+.dc-loader-copy{margin:10px auto 0;max-width:330px;color:#68758a;font-size:13px;line-height:1.6}
+.dc-loader-track{height:4px;max-width:220px;margin:24px auto 0;border-radius:99px;background:#e9e7f1;overflow:hidden}
+.dc-loader-track:after{content:"";display:block;width:42%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7563c9,#9c78d5,#7caaa1);animation:dcTrack 1.55s ease-in-out infinite}
+.dc-loader-foot{margin-top:15px;color:#9398a9;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+@keyframes dcOrbit{to{transform:rotate(360deg)}}@keyframes dcFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(2deg)}}@keyframes dcSpark{0%,100%{transform:scale(.8) rotate(-12deg);opacity:.5}50%{transform:scale(1.15) rotate(12deg);opacity:1}}@keyframes dcTrack{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+#dcOperationLoader .dc-loader-card{padding:25px 30px}
+#dcOperationLoader .dc-loader-art{width:108px;height:96px;margin-bottom:16px}
+#dcOperationLoader .dc-loader-orbit{width:82px;height:82px}
+#dcOperationLoader .dc-loader-core{width:55px;height:66px}
+#dcOperationLoader .dc-loader-title{font-size:24px}
+#dcOperationLoader .dc-loader-copy{font-size:12px}
+#dcOperationLoader[data-kind="generate"] .dc-loader-core{animation:dcFloat 1.5s ease-in-out infinite}
+#dcOperationLoader[data-kind="generate"] .dc-loader-orbit{border-style:dashed;animation-duration:2.2s}
+#dcOperationLoader[data-kind="workspace"] .dc-loader-orbit{animation-duration:7s}
+#dcOperationLoader[data-kind="workspace"] .dc-loader-card{padding:22px 26px}
+#dcOperationLoader[data-kind="workspace"] .dc-loader-art{transform:scale(.78);margin-bottom:5px}
+@media(max-width:560px){#dcWelcomeLoader,#dcOperationLoader{padding:16px}.dc-loader-card{border-radius:22px;padding:28px 22px}#dcOperationLoader .dc-loader-card{padding:20px}}
+@media(prefers-reduced-motion:reduce){#dcWelcomeLoader,#dcOperationLoader{transition:none}.dc-loader-orbit,.dc-loader-core,.dc-loader-spark,.dc-loader-track:after{animation:none!important}}
+body.doccraft-reduced-motion #dcWelcomeLoader *,body.doccraft-reduced-motion #dcOperationLoader *{animation:none!important;transition:none!important}
+</style>
 </head>
 <body>
+
+<div id="dcWelcomeLoader" role="status" aria-live="polite" aria-label="Preparing DocCraft">
+ <div class="dc-loader-card"><div class="dc-loader-brand"><span class="dc-loader-brand-mark">D</span> DOCCRAFT <span style="color:#806bc1">PRO</span></div>
+ <div class="dc-loader-art" aria-hidden="true"><span class="dc-loader-orbit"></span><span class="dc-loader-core"></span><span class="dc-loader-spark">✦</span></div>
+ <h2 class="dc-loader-title">Your next chapter starts here.</h2><p class="dc-loader-copy">Preparing your creative workspace. Thoughtful tools, clear possibilities, and better documents are just ahead.</p><div class="dc-loader-track" aria-hidden="true"></div><div class="dc-loader-foot">A little progress. A lot of possibility.</div></div>
+</div>
+<div id="dcOperationLoader" hidden role="status" aria-live="polite">
+ <div class="dc-loader-card"><div class="dc-loader-art" aria-hidden="true"><span class="dc-loader-orbit"></span><span class="dc-loader-core"></span><span class="dc-loader-spark">✦</span></div><h2 class="dc-loader-title" id="dcOperationTitle">Crafting your document</h2><p class="dc-loader-copy" id="dcOperationCopy">Bringing your details together into a polished result.</p><div class="dc-loader-track" aria-hidden="true"></div><div class="dc-loader-foot">DOCCRAFT STUDIO · IN MOTION</div></div>
+</div>
 
 <!-- ── NAVBAR ─────────────────────────────────────── -->
 <nav class="navbar">
@@ -5791,5 +5836,41 @@ document.addEventListener('keydown',event=>{const portal=document.getElementById
   #pane-chat .guided-reply-options{grid-template-columns:1fr}
 }
 </style>
+
+<script id="doccraft-motion-loading-controller">
+(function(){
+ const welcome=document.getElementById('dcWelcomeLoader');
+ const operation=document.getElementById('dcOperationLoader');
+ if(welcome){
+  let dismissed=false;
+  const started=performance.now();
+  const hide=()=>{if(dismissed)return;dismissed=true;welcome.classList.add('is-leaving');window.setTimeout(()=>welcome.remove(),480);};
+  const ready=()=>window.setTimeout(hide,Math.max(0,720-(performance.now()-started)));
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
+  window.setTimeout(hide,6500);
+ }
+ if(!operation||!window.fetch)return;
+ const originalFetch=window.fetch.bind(window);
+ let active=0,hideTimer=null;
+ const copy={generate:['Crafting your document','Shaping your information into a clear, professional result.'],workspace:['Opening your workspace','Bringing your saved work back into view.'],explore:['Preparing your discovery space','Getting your next set of possibilities ready.']};
+ function show(kind){
+  active++;const words=copy[kind]||copy.workspace;operation.dataset.kind=kind;
+  const title=document.getElementById('dcOperationTitle'),desc=document.getElementById('dcOperationCopy');
+  if(title)title.textContent=words[0];if(desc)desc.textContent=words[1];
+  operation.hidden=false;operation.classList.remove('is-leaving');if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}
+ }
+ function finish(){active=Math.max(0,active-1);if(active)return;hideTimer=window.setTimeout(()=>{if(active)return;operation.classList.add('is-leaving');window.setTimeout(()=>{if(!active)operation.hidden=true;},440);},260);}
+ window.fetch=function(input,init){
+  let url='';try{url=typeof input==='string'?input:(input&&input.url)||'';}catch(_){}
+  const method=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();let kind='';
+  if(url.includes('/api/generate')&&method==='POST')kind='generate';
+  else if(url.includes('/api/workspaces')||url.includes('/api/workspace?'))kind='workspace';
+  else if(url.includes('/api/career/')||url.includes('/api/potential/'))kind='explore';
+  if(!kind)return originalFetch(input,init);
+  show(kind);let result;try{result=originalFetch(input,init);}catch(error){finish();throw error;}
+  return result.finally(finish);
+ };
+})();
+</script>
 </body>
 </html>
