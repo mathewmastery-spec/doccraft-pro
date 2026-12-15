@@ -249,6 +249,26 @@ def test_doccraft_care_is_accessible_from_more_without_an_in_workspace_card():
     assert 'class="care-invite" id="careOpen"' not in html
     assert '<b>Help &amp; Support</b>' not in html
 
+
+def test_form_mode_takes_over_the_workspace_and_hides_distractions():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert "doccraft-form-focus" in html
+    assert "pane === 'form'" in html
+    assert "tool === 'cover_letter' || tool === 'org_letter'" in html
+    assert "body.doccraft-form-focus .navbar{display:none!important}" in html
+    assert "body.doccraft-form-focus .right-panel" in html
+    assert "body.doccraft-form-focus #pane-form.active{display:flex!important}" in html
+    assert "overscroll-behavior:contain" in html
+
+
+def test_form_focus_keeps_a_clear_user_control_to_switch_to_ai_or_home():
+    html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
+    assert 'onclick="exitFormFocusToAI()"' in html
+    assert "function exitFormFocusToAI()" in html
+    assert 'onclick="returnToWorkspaceHome()"' in html
+    assert "switchTab('chat', chatButton)" in html
+
+
 def test_doccraft_ai_uses_compact_professional_header_and_minimize_action():
     html = (ROOT / "templates" / "doccraft.html").read_text(encoding="utf-8")
     assert 'id="chatWindowTitle">DocCraft AI</strong>' in html

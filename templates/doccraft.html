@@ -2121,6 +2121,37 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
   .workspace-library-pane .saved-workspace-action{padding:7px 6px;font-size:9px}
 }
 </style>
+
+<style id="doccraft-form-focus-mode">
+body.doccraft-form-focus{overflow:hidden}
+body.doccraft-form-focus .navbar{display:none!important}
+body.doccraft-form-focus #appScreen{height:100dvh;min-height:100dvh;overflow:hidden}
+body.doccraft-form-focus .app-layout{height:100%;min-height:0;width:100%;overflow:hidden}
+body.doccraft-form-focus .left-panel{width:100%;max-width:none;flex:1 1 100%;height:100%;min-height:0;border:0;box-shadow:none}
+body.doccraft-form-focus .right-panel,
+body.doccraft-form-focus .mobile-workspace-switch,
+body.doccraft-form-focus #mainTabs,
+body.doccraft-form-focus #pane-chat,
+body.doccraft-form-focus #pane-work{display:none!important}
+body.doccraft-form-focus #pane-form{display:flex!important;flex:1 1 auto;min-height:0;overflow:hidden}
+body.doccraft-form-focus #pane-form.active{display:flex!important}
+body.doccraft-form-focus #pane-form .form-scroll{width:100%;max-width:920px;margin:0 auto;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,3vw,34px) clamp(14px,4vw,44px) 48px}
+body.doccraft-form-focus .panel-top{flex:0 0 auto;padding:12px clamp(14px,3vw,32px);box-shadow:0 2px 12px rgba(24,34,56,.035);z-index:2}
+body.doccraft-form-focus .panel-top-row{margin-bottom:8px}
+body.doccraft-form-focus .panel-title{font-size:clamp(16px,2vw,20px)}
+body.doccraft-form-focus .form-focus-actions{display:flex;align-items:center;gap:8px}
+body.doccraft-form-focus .form-focus-ai{border:1px solid #dedbff;border-radius:9px;padding:7px 11px;background:#f4f2ff;color:#5142b8;font:600 12px inherit;cursor:pointer}
+body.doccraft-form-focus .form-focus-ai:hover{background:#eae7ff}
+body.doccraft-form-focus .career-session-banner{flex:0 0 auto}
+@media(max-width:640px){
+ body.doccraft-form-focus #appScreen{height:100dvh;min-height:100dvh}
+ body.doccraft-form-focus .panel-top{padding:10px 12px}
+ body.doccraft-form-focus .form-focus-actions{gap:6px}
+ body.doccraft-form-focus .form-focus-ai{padding:7px 9px;font-size:11px}
+ body.doccraft-form-focus .back-btn{padding:7px 9px;font-size:11px}
+ body.doccraft-form-focus #pane-form .form-scroll{padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
+}
+</style>
 </head>
 <body>
 
@@ -2353,7 +2384,10 @@ body:has(#careerLaunchHome:not([hidden])) .career-steps li{border-color:var(--bo
 
         <div class="panel-top-row">
           <div class="panel-title" id="panelTitle">Resume Builder</div>
-          <button class="back-btn" onclick="returnToWorkspaceHome()">← Home</button>
+          <div class="form-focus-actions">
+            <button type="button" class="form-focus-ai" onclick="exitFormFocusToAI()">✦ Use AI instead</button>
+            <button class="back-btn" onclick="returnToWorkspaceHome()">← Home</button>
+          </div>
         </div>
 
         <div id="docTypePills" class="doc-type-row">
@@ -3005,6 +3039,7 @@ function returnToCareerLaunch() {
 }
 
 function openTool(tool, keepCareerSession) {
+  document.body.classList.toggle('doccraft-form-focus', tool === 'cover_letter' || tool === 'org_letter');
   state.manualDocumentHtml = null;
   state.tool = tool;
   if (!keepCareerSession) {
@@ -3117,6 +3152,7 @@ function switchTab(pane, btn) {
   });
   const activePane = document.getElementById('pane-' + pane);
   if (activePane) activePane.classList.add('active');
+  document.body.classList.toggle('doccraft-form-focus', pane === 'form');
   if (pane === 'work') openSavedWorkspaces();
   if (btn) {
     btn.classList.add('active');
@@ -3133,6 +3169,11 @@ function switchTab(pane, btn) {
        composer?.blur();
      }
   }
+}
+
+function exitFormFocusToAI() {
+  const chatButton = document.querySelector('.tab-btn[aria-controls="pane-chat"]');
+  switchTab('chat', chatButton);
 }
 
 function closeDocumentChat(returnToForm) {
