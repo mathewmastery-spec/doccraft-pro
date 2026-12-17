@@ -1864,7 +1864,7 @@ body.chat-modal-open{overflow:hidden!important}
 #pane-chat .dc-chat-nav:focus-visible,#pane-chat .dc-chat-recent-item:focus-visible{outline:2px solid #8b6bc3;outline-offset:2px}
 @media(max-width:760px){
   #pane-chat .dc-chat-quick-actions{gap:7px}
-  #pane-chat .dc-chat-recents{display:none;position:absolute;z-index:30;top:122px;left:calc(100% + 5px);width:min(240px,calc(100vw - 70px));max-height:55dvh;padding:8px;background:#fff;border:1px solid #e5deef;border-radius:12px;box-shadow:0 12px 34px rgba(35,25,55,.18)}
+  #pane-chat .dc-chat-recents{display:none;position:fixed;z-index:100;top:calc(112px + env(safe-area-inset-top));left:58px;width:min(240px,calc(100vw - 70px));max-height:55dvh;padding:8px;background:#fff;border:1px solid #e5deef;border-radius:12px;box-shadow:0 12px 34px rgba(35,25,55,.18)}
   #pane-chat .dc-chat-sidebar.show-recents .dc-chat-recents{display:flex}
 }
 
