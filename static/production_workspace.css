@@ -1,0 +1,88 @@
+/* Production SaaS workspace layer — visual-only; preserves all application workflows. */
+:root{--dc-ink:#17243a;--dc-muted:#68778f;--dc-line:#e4e9f2;--dc-canvas:#f3f5fa;--dc-primary:#5146df}
+body:not(.dc-saas-auth){background:var(--dc-canvas);color:var(--dc-ink)}
+body:not(.dc-saas-auth) .navbar{height:auto;min-height:68px;padding:0 clamp(16px,2.4vw,34px);gap:clamp(12px,1.8vw,26px);background:rgba(255,255,255,.97);border-bottom:1px solid var(--dc-line);box-shadow:0 2px 12px rgba(25,39,66,.045);backdrop-filter:blur(18px)}
+body:not(.dc-saas-auth) .nav-logo{font-size:17px;font-weight:800;letter-spacing:-.045em;color:#18243a}
+body:not(.dc-saas-auth) .nav-tools{align-items:center;gap:5px;min-width:0}
+body:not(.dc-saas-auth) .nav-tool{min-height:38px;padding:0 13px;border-radius:10px;font-size:12px;font-weight:650;white-space:nowrap}
+body:not(.dc-saas-auth) .nav-tool.active{background:#efefff;color:#4338ca}
+body:not(.dc-saas-auth) .navbar>.nav-workspaces{margin-left:auto}
+body:not(.dc-saas-auth) .workspace-switcher{padding:4px;background:#f7f8fc;border:1px solid #e8ebf3;border-radius:12px}
+body:not(.dc-saas-auth) .workspace-choice{min-height:36px;padding:0 12px;font-size:11px;font-weight:700}
+body:not(.dc-saas-auth) .workspace-choice.is-active{background:#eeefff;border-color:#dedcff;color:#4438ca}
+body:not(.dc-saas-auth) #appScreen{height:calc(100dvh - 68px);min-height:540px;background:var(--dc-canvas)}
+body:not(.dc-saas-auth) .app-layout{display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);height:100%;min-height:0;overflow:hidden;background:var(--dc-canvas)}
+body:not(.dc-saas-auth) .left-panel{width:auto;min-width:0;height:100%;background:#fff;border-right:1px solid var(--dc-line);box-shadow:4px 0 24px rgba(24,39,68,.035);overflow:hidden}
+body:not(.dc-saas-auth) .panel-top{padding:20px 20px 16px;background:#fff;border-bottom:1px solid var(--dc-line)}
+body:not(.dc-saas-auth) .panel-top-row{align-items:center;gap:12px;margin-bottom:16px}
+body:not(.dc-saas-auth) .panel-title{font-size:17px;font-weight:780;letter-spacing:-.035em;color:#1b2942}
+body:not(.dc-saas-auth) .form-focus-actions{display:flex;align-items:center;gap:7px}
+body:not(.dc-saas-auth) .form-focus-ai,body:not(.dc-saas-auth) .back-btn{min-height:34px;padding:0 10px;border:1px solid #e4e8f0;border-radius:9px;background:#fff;color:#5c6a81;font-size:11px;font-weight:650}
+body:not(.dc-saas-auth) .form-focus-ai{background:#f6f5ff;border-color:#e4e1ff;color:#5146c8}
+body:not(.dc-saas-auth) .doc-type-row{gap:7px}
+body:not(.dc-saas-auth) .dt-btn,body:not(.dc-saas-auth) .lt-btn{min-height:36px;padding:7px 11px;border-radius:9px;font-size:11px;font-weight:650}
+body:not(.dc-saas-auth) .lt-grid{gap:8px}
+body:not(.dc-saas-auth) .lt-btn{min-height:42px;padding:9px 11px;background:#f8f9fc;border-color:#e8ebf2;color:#56657c;box-shadow:none}
+body:not(.dc-saas-auth) .lt-btn.active{background:#efefff;border-color:#d9d7ff;color:#4438b8;box-shadow:inset 0 0 0 1px rgba(81,70,223,.04)}
+body:not(.dc-saas-auth) .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--dc-line)}
+body:not(.dc-saas-auth) .tab-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:8px 10px;border:1px solid #e8ebf2;border-radius:11px;background:#fff;color:#596981;font-size:12px;font-weight:700;box-shadow:none}
+body:not(.dc-saas-auth) .tab-btn .tab-title{display:flex;align-items:center;gap:7px;white-space:nowrap}
+body:not(.dc-saas-auth) .tab-btn .tab-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#f2f3f9;color:#5a50c9;font-size:13px}
+body:not(.dc-saas-auth) .tab-btn.active{background:#f1f0ff;border-color:#dcd9ff;color:#4036b7;box-shadow:inset 0 0 0 1px rgba(81,70,223,.04)}
+body:not(.dc-saas-auth) .tab-btn.active .tab-icon{background:#e4e2ff;color:#4438c4}
+body:not(.dc-saas-auth) .tab-pane{min-height:0}
+body:not(.dc-saas-auth) #pane-form .form-scroll{height:100%;padding:24px clamp(16px,2.2vw,28px) 34px;background:#f8f9fc!important;overflow:auto}
+body:not(.dc-saas-auth) #pane-form .form-group,body:not(.dc-saas-auth) #formContent .form-group{margin:0 0 14px;padding:13px 14px;border:1px solid #e8ebf2!important;border-radius:12px;background:#fff!important;box-shadow:0 2px 8px rgba(25,39,66,.025)}
+body:not(.dc-saas-auth) #pane-form .form-group label,body:not(.dc-saas-auth) #formContent .form-group>label{display:block;margin-bottom:7px;color:#34435b!important;font-size:11px;font-weight:750}
+body:not(.dc-saas-auth) #pane-form .form-group input,body:not(.dc-saas-auth) #pane-form .form-group textarea,body:not(.dc-saas-auth) #pane-form .form-group select,body:not(.dc-saas-auth) #formContent input,body:not(.dc-saas-auth) #formContent textarea,body:not(.dc-saas-auth) #formContent select{min-height:43px;padding:11px 12px;border:1px solid #dfe5ef!important;border-radius:9px!important;background:#fff!important;color:#24334d!important;font-size:13px;box-shadow:none}
+body:not(.dc-saas-auth) #pane-form .form-group textarea,body:not(.dc-saas-auth) #formContent textarea{min-height:104px;line-height:1.6;resize:vertical}
+body:not(.dc-saas-auth) #pane-form .form-group input:focus,body:not(.dc-saas-auth) #pane-form .form-group textarea:focus,body:not(.dc-saas-auth) #formContent input:focus,body:not(.dc-saas-auth) #formContent textarea:focus{border-color:#aaa4f5!important;box-shadow:0 0 0 3px rgba(81,70,223,.10)!important}
+body:not(.dc-saas-auth) .right-panel{min-width:0;min-height:0;background:#eef1f7!important}
+body:not(.dc-saas-auth) .preview-bar{min-height:64px;padding:10px clamp(14px,2vw,26px);gap:12px;background:rgba(255,255,255,.97)!important;border-bottom:1px solid var(--dc-line)!important;box-shadow:0 2px 10px rgba(24,39,68,.035)}
+body:not(.dc-saas-auth) .preview-bar-left{display:flex;align-items:center;gap:12px;min-width:0}
+body:not(.dc-saas-auth) .preview-label{font-size:13px;font-weight:800;color:#24324a}
+body:not(.dc-saas-auth) .template-picker-label{font-size:10px;font-weight:700;color:#758198}
+body:not(.dc-saas-auth) .template-picker{min-height:37px;padding:0 30px 0 11px;border-radius:9px;font-size:11px}
+body:not(.dc-saas-auth) .preview-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+body:not(.dc-saas-auth) .preview-actions .btn{min-height:37px;padding:0 13px;border-radius:9px;font-size:11px;font-weight:750}
+body:not(.dc-saas-auth) .preview-actions .btn-primary{box-shadow:0 5px 13px rgba(81,70,223,.17)}
+body:not(.dc-saas-auth) .preview-body{min-height:0;flex:1;overflow:auto;padding:clamp(20px,3vw,38px);background:linear-gradient(145deg,#f0f2f8,#e9edf5)}
+body:not(.dc-saas-auth) .doc-sheet{width:min(100%,820px);min-height:calc(100% - 2px);margin:0 auto;padding:clamp(24px,4vw,54px);border:1px solid #e4e8ef;border-radius:4px;background:#fff;box-shadow:0 14px 38px rgba(28,42,70,.10)}
+body:not(.dc-saas-auth) .doc-sheet .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:480px;max-width:420px;margin:0 auto;text-align:center;color:#7a879c}
+body:not(.dc-saas-auth) .doc-sheet .placeholder-icon{display:grid;place-items:center;width:58px;height:58px;margin-bottom:20px;border:1px solid #e6e4ff;border-radius:18px;background:#f4f3ff;color:#6156d9;font-size:25px;box-shadow:0 8px 20px rgba(81,70,223,.08)}
+body:not(.dc-saas-auth) .doc-sheet .placeholder p{font-size:13px;line-height:1.75;color:#78849a}
+body:not(.dc-saas-auth) .workspace-discovery{right:22px;bottom:24px;width:min(290px,calc(100vw - 32px));padding:11px 12px;border:1px solid #e4e6f2;border-radius:13px;background:rgba(255,255,255,.96);box-shadow:0 10px 28px rgba(28,42,70,.11);backdrop-filter:blur(14px)}
+body:not(.dc-saas-auth) .workspace-discovery-kicker{font-size:8px;letter-spacing:.09em}
+body:not(.dc-saas-auth) .workspace-discovery-copy strong{font-size:11px}
+body:not(.dc-saas-auth) .workspace-discovery-copy p{font-size:10px;line-height:1.4}
+body:not(.dc-saas-auth) .workspace-discovery-go{padding:8px 10px;font-size:10px}
+body:not(.dc-saas-auth) .workspace-discovery-minimized{right:22px;bottom:24px}
+body:not(.dc-saas-auth) #appScreen .mobile-workspace-switch{display:none}
+body:not(.dc-saas-auth) :is(button,.btn,.tab-btn,.lt-btn,.dt-btn){-webkit-tap-highlight-color:transparent}
+@media(max-width:1080px){body:not(.dc-saas-auth) .navbar{gap:10px;padding-inline:14px}body:not(.dc-saas-auth) .nav-tool{padding-inline:9px;font-size:11px}body:not(.dc-saas-auth) .workspace-choice{padding-inline:9px}body:not(.dc-saas-auth) .app-layout{grid-template-columns:minmax(310px,36%) minmax(0,1fr)}body:not(.dc-saas-auth) .preview-bar{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:760px){
+body:not(.dc-saas-auth) .navbar{min-height:62px;padding:7px 12px;gap:8px;flex-wrap:wrap}
+body:not(.dc-saas-auth) .navbar>.nav-workspaces{order:3;flex:1 0 100%;margin:0}
+body:not(.dc-saas-auth) .nav-tools{order:4;flex:1 0 100%;overflow:auto}
+body:not(.dc-saas-auth) #appScreen{height:calc(100dvh - 104px);min-height:0}
+body:not(.dc-saas-auth) .app-layout{display:flex;flex-direction:column;overflow:auto;height:100%;min-height:0}
+body:not(.dc-saas-auth) .left-panel{width:100%;height:auto;min-height:0;overflow:visible;border-right:0;border-bottom:1px solid var(--dc-line)}
+body:not(.dc-saas-auth) .panel-top{padding:14px 13px 12px}
+body:not(.dc-saas-auth) .panel-top-row{margin-bottom:11px}
+body:not(.dc-saas-auth) .panel-title{font-size:15px}
+body:not(.dc-saas-auth) .tabs{padding:9px 10px;gap:6px}
+body:not(.dc-saas-auth) .tab-btn{min-height:43px;padding:6px 5px;font-size:10px}
+body:not(.dc-saas-auth) .tab-btn .tab-title{gap:4px}
+body:not(.dc-saas-auth) .tab-btn .tab-icon{width:22px;height:22px}
+body:not(.dc-saas-auth) #pane-form .form-scroll{max-height:52dvh;padding:15px 12px 22px}
+body:not(.dc-saas-auth) .right-panel{min-height:52dvh;flex:1}
+body:not(.dc-saas-auth) .preview-bar{min-height:0;padding:10px 12px;gap:8px}
+body:not(.dc-saas-auth) .preview-bar-left{gap:8px;flex-wrap:wrap}
+body:not(.dc-saas-auth) .preview-actions{gap:5px}
+body:not(.dc-saas-auth) .preview-actions .btn{min-height:34px;padding-inline:9px;font-size:10px}
+body:not(.dc-saas-auth) .preview-body{padding:12px}
+body:not(.dc-saas-auth) .doc-sheet{min-height:400px;padding:18px;width:100%}
+body:not(.dc-saas-auth) .doc-sheet .placeholder{min-height:340px}
+body:not(.dc-saas-auth) .workspace-discovery{right:12px;bottom:14px;width:min(270px,calc(100vw - 24px))}
+}
+@media(max-width:420px){body:not(.dc-saas-auth) .tab-btn .tab-title{font-size:9px}body:not(.dc-saas-auth) .form-focus-actions{gap:4px}body:not(.dc-saas-auth) .form-focus-ai,body:not(.dc-saas-auth) .back-btn{padding-inline:7px;font-size:10px}body:not(.dc-saas-auth) .preview-actions .btn{padding-inline:7px}}
