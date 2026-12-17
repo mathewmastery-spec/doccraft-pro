@@ -5921,6 +5921,90 @@ document.addEventListener('keydown',event=>{const portal=document.getElementById
 }
 </style>
 
+
+<style id="doccraft-mobile-chat-sidebar">
+/* Keep the ChatGPT workspace as a true two-panel layout on phones:
+   a slim vertical navigation rail beside the full conversation. */
+@media (max-width:760px){
+  #pane-chat.is-open .chat-window{
+    display:grid!important;
+    grid-template-columns:58px minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    flex-direction:row!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+  }
+  #pane-chat .dc-chat-sidebar{
+    grid-column:1!important;
+    grid-row:1!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:7px!important;
+    width:58px!important;
+    min-width:58px!important;
+    height:100%!important;
+    min-height:0!important;
+    padding:12px 6px max(12px,env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    border-right:1px solid #e9e5f0!important;
+    border-bottom:0!important;
+    background:#f8f7fc!important;
+  }
+  #pane-chat .dc-chat-brand{
+    justify-content:center!important;
+    padding:0 0 12px!important;
+    margin:0 0 3px!important;
+    border-bottom:1px solid #e9e5f0!important;
+  }
+  #pane-chat .dc-chat-brand>span:last-child,
+  #pane-chat .dc-chat-sidebar-label,
+  #pane-chat .dc-chat-sidebar-foot{display:none!important}
+  #pane-chat .dc-chat-brand-mark{
+    width:34px!important;height:34px!important;flex:0 0 34px!important;
+  }
+  #pane-chat .dc-chat-nav{
+    display:flex!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    flex:0 0 44px!important;
+    padding:5px!important;
+    border-radius:11px!important;
+  }
+  #pane-chat .dc-chat-nav>span:last-child{display:none!important}
+  #pane-chat .dc-chat-nav-icon{
+    width:31px!important;height:31px!important;flex:0 0 31px!important;
+  }
+  #pane-chat .dc-chat-sidebar-spacer{
+    display:block!important;flex:1 1 auto!important;min-height:12px!important;
+  }
+  #pane-chat .dc-chat-preview{margin:0!important}
+  #pane-chat .dc-chat-main{
+    grid-column:2!important;
+    grid-row:1!important;
+    display:flex!important;
+    min-width:0!important;
+    min-height:0!important;
+    width:100%!important;
+    height:100%!important;
+    overflow:hidden!important;
+  }
+  #pane-chat .chat-window-head{min-width:0!important}
+  #pane-chat.is-open .messages{min-width:0!important}
+}
+@media (max-width:390px){
+  #pane-chat.is-open .chat-window{grid-template-columns:52px minmax(0,1fr)!important}
+  #pane-chat .dc-chat-sidebar{width:52px!important;min-width:52px!important;padding-inline:5px!important}
+  #pane-chat .dc-chat-nav{min-height:42px!important;flex-basis:42px!important}
+  #pane-chat .dc-chat-nav-icon{width:29px!important;height:29px!important;flex-basis:29px!important}
+}
+</style>
+
 <script id="doccraft-motion-loading-controller">
 (function(){
  const welcome=document.getElementById('dcWelcomeLoader');
