@@ -1855,6 +1855,18 @@ body.chat-modal-open{overflow:hidden!important}
   #pane-chat.is-open .chat-input-area{padding:10px 11px max(10px,env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.dc-chat-nav{transition:none}}
+#pane-chat .dc-chat-sidebar{position:relative}
+#pane-chat .dc-chat-quick-actions{display:flex;flex-direction:column;gap:4px}
+#pane-chat .dc-chat-recents{display:flex;flex-direction:column;gap:4px;min-height:0;max-height:34vh;overflow-y:auto;padding:3px 0 8px}
+#pane-chat .dc-chat-recent-item{width:100%;min-height:38px;padding:8px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#625a70;text-align:left;font-size:11px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#pane-chat .dc-chat-recent-item:hover,#pane-chat .dc-chat-recent-item.is-current{background:#eee8f7;border-color:#e4d9f2;color:#503487}
+#pane-chat .dc-chat-recent-empty{padding:8px 10px;color:#91899c;font-size:10px;line-height:1.5}
+#pane-chat .dc-chat-nav:focus-visible,#pane-chat .dc-chat-recent-item:focus-visible{outline:2px solid #8b6bc3;outline-offset:2px}
+@media(max-width:760px){
+  #pane-chat .dc-chat-quick-actions{gap:7px}
+  #pane-chat .dc-chat-recents{display:none;position:absolute;z-index:30;top:122px;left:calc(100% + 5px);width:min(240px,calc(100vw - 70px));max-height:55dvh;padding:8px;background:#fff;border:1px solid #e5deef;border-radius:12px;box-shadow:0 12px 34px rgba(35,25,55,.18)}
+  #pane-chat .dc-chat-sidebar.show-recents .dc-chat-recents{display:flex}
+}
 
 </style>
 
@@ -2543,6 +2555,13 @@ body.doccraft-reduced-motion #dcWelcomeLoader *,body.doccraft-reduced-motion #dc
         <section class="chat-window" role="dialog" aria-modal="true" aria-labelledby="chatWindowTitle">
           <aside class="dc-chat-sidebar" aria-label="DocCraft tools">
             <div class="dc-chat-brand"><span class="dc-chat-brand-mark" aria-hidden="true">✦</span><span><strong>DocCraft</strong><small>AI workspace</small></span></div>
+            <div class="dc-chat-sidebar-label">CHAT</div>
+            <div class="dc-chat-quick-actions">
+              <button type="button" class="dc-chat-nav" aria-label="New Chat" title="New Chat" onclick="startNewChat()"><span class="dc-chat-nav-icon" aria-hidden="true">＋</span><span><b>New Chat</b><small>Start a fresh conversation</small></span></button>
+              <button type="button" class="dc-chat-nav" aria-label="Images" title="Images" onclick="openDocumentStudioFromChat()"><span class="dc-chat-nav-icon" aria-hidden="true">▧</span><span><b>Images</b><small>Open Document Studio</small></span></button>
+              <button type="button" class="dc-chat-nav" aria-label="Recents" title="Recents" aria-expanded="false" aria-controls="dcChatRecents" onclick="toggleChatRecents()"><span class="dc-chat-nav-icon" aria-hidden="true">◷</span><span><b>Recents</b><small>Return to a saved workspace</small></span></button>
+            </div>
+            <div class="dc-chat-recents" id="dcChatRecents" aria-label="Recent conversations"></div>
             <div class="dc-chat-sidebar-label">WORKSPACE</div>
             <button type="button" class="dc-chat-nav is-current" aria-label="AI Chat" title="AI Chat" data-pane-nav="chat" aria-current="page" onclick="switchTab('chat',document.querySelector('.tab-btn[aria-controls=&quot;pane-chat&quot;]'))"><span class="dc-chat-nav-icon">✦</span><span><b>AI Chat</b><small>Write with assistance</small></span></button>
             <button type="button" class="dc-chat-nav dc-chat-form-nav" aria-label="Fill a Form" title="Fill a Form" data-pane-nav="form" onclick="closeDocumentChat(true);"><span class="dc-chat-nav-icon">☷</span><span><b>Fill a Form</b><small>Guided document details</small></span></button>
@@ -3877,6 +3896,7 @@ function persistWorkspaceTabs() { try { localStorage.setItem(workspaceStorageKey
 function renderWorkspaceTabs() {
   const host = document.getElementById('workspaceTabs'); if (!host) return;
   host.innerHTML = '';
+  renderChatRecents();
   workspaceTabs.forEach(tab => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'workspace-tab' + (tab.key === activeWorkspaceKey ? ' active' : '');
     button.setAttribute('aria-current', tab.key === activeWorkspaceKey ? 'page' : 'false');
@@ -3886,6 +3906,59 @@ function renderWorkspaceTabs() {
     button.addEventListener('click', () => switchWorkspaceTab(tab.key)); host.appendChild(button);
   });
   const add = document.createElement('button'); add.type = 'button'; add.className = 'workspace-tab workspace-tab-add'; add.textContent = '+ New'; add.addEventListener('click', createWorkspaceTab); host.appendChild(add);
+}
+function renderChatRecents() {
+  const host = document.getElementById('dcChatRecents');
+  if (!host) return;
+  host.innerHTML = '';
+  const recent = workspaceTabs.slice().reverse();
+  if (!recent.length) {
+    const empty = document.createElement('div');
+    empty.className = 'dc-chat-recent-empty';
+    empty.textContent = 'Your conversations will appear here.';
+    host.appendChild(empty);
+    return;
+  }
+  recent.forEach(tab => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dc-chat-recent-item' + (tab.key === activeWorkspaceKey ? ' is-current' : '');
+    button.textContent = tab.label || 'Untitled conversation';
+    button.title = tab.label || 'Untitled conversation';
+    button.setAttribute('aria-current', tab.key === activeWorkspaceKey ? 'page' : 'false');
+    button.addEventListener('click', async () => {
+      const sidebar = document.querySelector('#pane-chat .dc-chat-sidebar');
+      sidebar?.classList.remove('show-recents');
+      document.querySelector('#pane-chat [aria-controls="dcChatRecents"]')?.setAttribute('aria-expanded','false');
+      await switchWorkspaceTab(tab.key);
+      switchTab('chat', document.querySelector('.tab-btn[aria-controls="pane-chat"]'));
+    });
+    host.appendChild(button);
+  });
+}
+function toggleChatRecents() {
+  const sidebar = document.querySelector('#pane-chat .dc-chat-sidebar');
+  const button = document.querySelector('#pane-chat [aria-controls="dcChatRecents"]');
+  if (!sidebar || !button) return;
+  const open = sidebar.classList.toggle('show-recents');
+  button.setAttribute('aria-expanded', String(open));
+  if (open) renderChatRecents();
+}
+function openDocumentStudioFromChat() {
+  closeDocumentChat(false);
+  showHome();
+}
+function startNewChat() {
+  const current = workspaceSnapshot();
+  current.workspaceKey = activeWorkspaceKey;
+  writeWorkspaceLocal(current);
+  syncWorkspaceCloud(current);
+  createWorkspaceTab();
+  const tab = workspaceTabs.find(item => item.key === activeWorkspaceKey);
+  if (tab) tab.label = 'New chat';
+  persistWorkspaceTabs();
+  renderWorkspaceTabs();
+  switchTab('chat', document.querySelector('.tab-btn[aria-controls="pane-chat"]'));
 }
 async function switchWorkspaceTab(key) {
   if (key === activeWorkspaceKey) return;
@@ -4197,6 +4270,12 @@ async function sendMessage(selectedAnswer) {
   const msg = (typeof selectedAnswer === 'string' ? selectedAnswer : input.value).trim();
   if (!msg) return;
   addMsg(msg, 'user');
+  const activeTab = workspaceTabs.find(tab => tab.key === activeWorkspaceKey);
+  if (activeTab && /^(new chat|document\s+\d+|workspace\s+\d+)$/i.test(activeTab.label || '')) {
+    activeTab.label = msg.replace(/\s+/g, ' ').trim().slice(0, 32) || 'New chat';
+    persistWorkspaceTabs();
+    renderWorkspaceTabs();
+  }
   input.value = '';
   input.blur();
   const previousGuidance = document.getElementById('guidedReply');
