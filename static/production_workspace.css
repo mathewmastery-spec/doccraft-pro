@@ -265,3 +265,25 @@ body:not(.dc-saas-auth) .workspace-discovery{right:12px;bottom:14px;width:min(27
   body:not(.dc-saas-auth) #appScreen .left-panel .tab-btn .tab-title{font-size:10px!important;gap:3px!important}
   body:not(.dc-saas-auth) #appScreen .left-panel .tab-btn .tab-icon{width:18px!important;height:18px!important;flex-basis:18px!important}
 }
+
+
+/* Keep the selected mobile workspace pane visible; inactive panes stay hidden. */
+@media(max-width:760px){
+  body:not(.dc-saas-auth) #appScreen .left-panel .tab-pane.active{
+    display:flex!important;
+    flex-direction:column!important;
+    flex:1 1 0!important;
+    min-height:0!important;
+    overflow:auto!important;
+  }
+  body:not(.dc-saas-auth) #appScreen .left-panel #pane-form.active .form-scroll{
+    display:block!important;
+    flex:1 1 auto!important;
+    min-height:0!important;
+  }
+  body:not(.dc-saas-auth) #appScreen .left-panel #pane-work.active{
+    display:block!important;
+    overflow:auto!important;
+    padding:12px!important;
+  }
+}
