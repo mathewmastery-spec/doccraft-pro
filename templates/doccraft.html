@@ -2263,6 +2263,201 @@ body.doccraft-form-focus .career-session-banner{flex:0 0 auto}
 @media(prefers-reduced-motion:reduce){ #dcWelcomeLoader,#dcOperationLoader{transition:none}.dc-loader-orbit,.dc-loader-core,.dc-loader-spark,.dc-loader-track:after{animation:none!important}}
 body.doccraft-reduced-motion #dcWelcomeLoader *,body.doccraft-reduced-motion #dcOperationLoader *{animation:none!important;transition:none!important}
 </style>
+
+<style id="doccraft-chat-mobile-fit">
+/* Phone AI Chat: keep a slim vertical tool rail beside a full-height conversation. */
+@media screen and (max-width: 760px) {
+  #pane-chat.is-open {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  #pane-chat.is-open .chat-window {
+    display: grid !important;
+    grid-template-columns: 62px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  #pane-chat .dc-chat-sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    width: 62px !important;
+    min-width: 62px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: max(10px, env(safe-area-inset-top)) 5px 10px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border-right: 1px solid #e9e5f0 !important;
+    border-bottom: 0 !important;
+  }
+  #pane-chat .dc-chat-brand {
+    flex: 0 0 auto !important;
+    padding: 0 !important;
+    margin: 0 0 5px !important;
+  }
+  #pane-chat .dc-chat-brand-mark {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  #pane-chat .dc-chat-brand > span:last-child,
+  #pane-chat .dc-chat-sidebar > .dc-chat-sidebar-label,
+  #pane-chat .dc-chat-sidebar > .dc-chat-sidebar-spacer,
+  #pane-chat .dc-chat-sidebar > .dc-chat-sidebar-foot,
+  #pane-chat .dc-chat-sidebar > .dc-chat-nav {
+    display: none !important;
+  }
+  #pane-chat .dc-chat-quick-actions {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+  }
+  #pane-chat .dc-chat-quick-actions .dc-chat-nav {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 52px !important;
+    min-width: 52px !important;
+    min-height: 54px !important;
+    padding: 4px 2px !important;
+    border-radius: 10px !important;
+  }
+  #pane-chat .dc-chat-quick-actions .dc-chat-nav-icon {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+  }
+  #pane-chat .dc-chat-quick-actions .dc-chat-nav > span:last-child {
+    display: block !important;
+    min-width: 0 !important;
+  }
+  #pane-chat .dc-chat-quick-actions .dc-chat-nav b {
+    display: block !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  #pane-chat .dc-chat-quick-actions .dc-chat-nav small {
+    display: none !important;
+  }
+  #pane-chat .dc-chat-recents {
+    position: fixed !important;
+    top: max(10px, env(safe-area-inset-top)) !important;
+    left: 70px !important;
+    width: min(245px, calc(100vw - 82px)) !important;
+    max-height: min(55dvh, 420px) !important;
+  }
+  #pane-chat .dc-chat-main {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  #pane-chat .chat-window-head {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    padding: max(9px, env(safe-area-inset-top)) 10px 9px !important;
+  }
+  #pane-chat .dc-ai-heading-copy span {
+    font-size: 10px !important;
+  }
+  #pane-chat.is-open .messages {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 12px 9px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #pane-chat.is-open .msg {
+    min-width: 0 !important;
+    gap: 7px !important;
+  }
+  #pane-chat.is-open .msg-avatar {
+    flex-basis: 27px !important;
+    width: 27px !important;
+    height: 27px !important;
+  }
+  #pane-chat.is-open .msg-bubble {
+    max-width: calc(100% - 34px) !important;
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+    font-size: 13px !important;
+    padding: 10px 11px !important;
+  }
+  #pane-chat.is-open .chat-input-area {
+    flex: 0 0 auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom)) !important;
+  }
+  #pane-chat.is-open .chat-input-area textarea#userInput {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    max-height: 28dvh !important;
+    padding: 10px 11px !important;
+    font-size: 16px !important;
+  }
+  #pane-chat.is-open .chat-prompt-hint {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    font-size: 9px !important;
+  }
+  #pane-chat.is-open .chat-prompt-hint strong {
+    display: none !important;
+  }
+  #pane-chat.is-open .chat-input-area .send-btn {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 66px !important;
+    min-height: 42px !important;
+  }
+  #pane-chat .chat-approval {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    padding: 8px !important;
+    gap: 7px !important;
+  }
+  #pane-chat .chat-approval button {
+    min-height: 42px !important;
+    white-space: normal !important;
+  }
+}
+@media screen and (max-width: 360px) {
+  #pane-chat.is-open .chat-window { grid-template-columns: 56px minmax(0, 1fr) !important; }
+  #pane-chat .dc-chat-sidebar { width: 56px !important; min-width: 56px !important; }
+  #pane-chat .dc-chat-quick-actions .dc-chat-nav { width: 48px !important; min-width: 48px !important; }
+  #pane-chat.is-open .chat-window-head { padding-inline: 7px !important; }
+}
+</style>
+
 </head>
 <body>
 
