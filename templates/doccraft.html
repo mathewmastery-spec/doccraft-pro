@@ -6534,5 +6534,106 @@ document.addEventListener('keydown',event=>{const portal=document.getElementById
 })();
 </script>
 
+
+<style id="doccraft-form-clean-workspace">
+/* Form mode is a dedicated document workspace, not the full app shell.
+   Keep only the selected document heading, its guidance and its own fields. */
+body.doccraft-form-focus{overflow:hidden!important}
+body.doccraft-form-focus .navbar,
+body.doccraft-form-focus .workspace-discovery,
+body.doccraft-form-focus .workspace-discovery-minimized,
+body.doccraft-form-focus .mobile-workspace-switch,
+body.doccraft-form-focus .panel-top,
+body.doccraft-form-focus #mainTabs,
+body.doccraft-form-focus .right-panel,
+body.doccraft-form-focus #pane-chat,
+body.doccraft-form-focus #pane-work{display:none!important}
+body.doccraft-form-focus #appScreen{
+  display:block!important;width:100%!important;height:100dvh!important;
+  min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+}
+body.doccraft-form-focus .app-layout{
+  display:flex!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;overflow:hidden!important;
+}
+body.doccraft-form-focus .left-panel{
+  display:flex!important;flex:1 1 100%!important;flex-direction:column!important;
+  width:100%!important;max-width:none!important;height:100%!important;
+  min-height:0!important;overflow:hidden!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+body.doccraft-form-focus #pane-form,
+body.doccraft-form-focus #pane-form.active{
+  display:flex!important;flex:1 1 auto!important;width:100%!important;
+  min-height:0!important;height:100%!important;overflow:hidden!important;
+}
+body.doccraft-form-focus #pane-form .form-scroll{
+  display:block!important;flex:1 1 auto!important;width:100%!important;
+  max-width:1080px!important;min-height:0!important;height:100%!important;
+  max-height:none!important;margin:0 auto!important;
+  padding:clamp(14px,2.5vw,30px) clamp(14px,4vw,48px) 42px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+body.doccraft-form-focus #formContent{min-height:0!important;padding:0!important}
+body.doccraft-form-focus .dc-form-document-heading{
+  display:block!important;margin:0 0 20px!important;padding:0 0 15px!important;
+  border-bottom:1px solid #e7e5ee!important;
+}
+body.doccraft-form-focus .dc-form-document-heading h1{
+  margin:0!important;color:#28233a!important;
+  font:750 clamp(21px,3vw,29px)/1.2 ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:-.035em!important;
+}
+body.doccraft-form-focus .dc-form-document-heading p{
+  margin:7px 0 0!important;color:#716b7d!important;
+  font:400 13px/1.55 ui-sans-serif,system-ui,sans-serif!important;
+}
+@media(max-width:640px){
+  body.doccraft-form-focus #appScreen{
+    height:var(--dc-form-viewport-height,100dvh)!important;
+    min-height:var(--dc-form-viewport-height,100dvh)!important;
+    max-height:var(--dc-form-viewport-height,100dvh)!important;
+  }
+  body.doccraft-form-focus .app-layout,
+  body.doccraft-form-focus .left-panel{height:100%!important;min-height:0!important}
+  body.doccraft-form-focus #pane-form .form-scroll{
+    padding:12px 12px calc(18px + env(safe-area-inset-bottom))!important;
+  }
+  body.doccraft-form-focus .dc-form-document-heading{margin-bottom:14px!important;padding-bottom:11px!important}
+  body.doccraft-form-focus .dc-form-document-heading h1{font-size:21px!important}
+  body.doccraft-form-focus .dc-form-document-heading p{font-size:12px!important}
+}
+</style>
+<script id="doccraft-form-heading-controller">
+(function(){
+  const form=document.getElementById('formContent');
+  if(!form)return;
+  function syncHeading(){
+    if(!document.body.classList.contains('doccraft-form-focus'))return;
+    const titleNode=document.getElementById('panelTitle');
+    const title=(titleNode&&titleNode.textContent.trim())||'Document';
+    let heading=form.querySelector(':scope > .dc-form-document-heading');
+    if(!heading){
+      heading=document.createElement('header');
+      heading.className='dc-form-document-heading';
+      heading.innerHTML='<h1></h1><p>Complete the relevant details below. Leave anything that does not apply blank.</p>';
+      form.insertBefore(heading,form.firstChild);
+    }
+    const h=heading.querySelector('h1');
+    if(h&&h.textContent!==title)h.textContent=title;
+  }
+  const observer=new MutationObserver(syncHeading);
+  observer.observe(form,{childList:true,subtree:false});
+  document.addEventListener('click',function(event){
+    if(event.target.closest('#docTypePills,#clTypePills,#orgTypeGrid'))requestAnimationFrame(syncHeading);
+  });
+  document.addEventListener('focusin',syncHeading);
+  const classObserver=new MutationObserver(syncHeading);
+  classObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+  syncHeading();
+})();
+</script>
+
 </body>
 </html>
