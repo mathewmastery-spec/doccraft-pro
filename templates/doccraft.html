@@ -6005,6 +6005,136 @@ document.addEventListener('keydown',event=>{const portal=document.getElementById
 }
 </style>
 
+
+<style id="doccraft-mobile-form-writing-focus">
+/* Phone form mode: remove the stacked product navigation and give the actual
+   question step the available viewport, including while the keyboard is open. */
+@media (max-width:640px){
+  body.doccraft-form-focus{overflow:hidden!important}
+  body.doccraft-form-focus .navbar{display:none!important}
+  body.doccraft-form-focus #appScreen{
+    height:var(--dc-form-viewport-height,100dvh)!important;
+    min-height:var(--dc-form-viewport-height,100dvh)!important;
+    max-height:var(--dc-form-viewport-height,100dvh)!important;
+    overflow:hidden!important;
+  }
+  body.doccraft-form-focus .app-layout{
+    display:flex!important;flex-direction:column!important;
+    height:100%!important;min-height:0!important;max-height:100%!important;
+    overflow:hidden!important;
+  }
+  body.doccraft-form-focus .left-panel{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+    width:100%!important;height:100%!important;min-height:0!important;
+    overflow:hidden!important;
+  }
+  body.doccraft-form-focus .panel-top{
+    flex:0 0 auto!important;min-height:0!important;
+    padding:7px 10px 6px!important;
+    border-bottom:1px solid var(--border)!important;
+    box-shadow:none!important;
+  }
+  body.doccraft-form-focus .career-session-banner{display:none!important}
+  body.doccraft-form-focus .panel-top-row{
+    display:flex!important;align-items:center!important;gap:7px!important;
+    margin:0!important;min-height:34px!important;
+  }
+  body.doccraft-form-focus .panel-title{
+    min-width:0!important;flex:1 1 auto!important;
+    font-size:13px!important;line-height:1.2!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  body.doccraft-form-focus .form-focus-actions{flex:0 0 auto!important;gap:5px!important}
+  body.doccraft-form-focus .form-focus-ai,
+  body.doccraft-form-focus .back-btn{
+    min-height:34px!important;padding:6px 8px!important;
+    border-radius:9px!important;font-size:10px!important;white-space:nowrap!important;
+  }
+  body.doccraft-form-focus #docTypePills,
+  body.doccraft-form-focus #clTypePills,
+  body.doccraft-form-focus #orgTypeGrid{
+    display:flex!important;flex-wrap:nowrap!important;gap:6px!important;
+    width:100%!important;max-width:100%!important;
+    margin:5px 0 0!important;padding:0 0 2px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    scrollbar-width:none!important;
+  }
+  body.doccraft-form-focus #docTypePills::-webkit-scrollbar,
+  body.doccraft-form-focus #clTypePills::-webkit-scrollbar,
+  body.doccraft-form-focus #orgTypeGrid::-webkit-scrollbar{display:none!important}
+  body.doccraft-form-focus #docTypePills .dt-btn,
+  body.doccraft-form-focus #clTypePills .dt-btn,
+  body.doccraft-form-focus #orgTypeGrid .lt-btn{
+    flex:0 0 auto!important;min-height:30px!important;
+    padding:5px 10px!important;font-size:10px!important;
+    white-space:nowrap!important;
+  }
+  body.doccraft-form-focus #clTypePills .cl-type-heading{display:none!important}
+  body.doccraft-form-focus #pane-form{
+    display:flex!important;flex:1 1 0!important;
+    width:100%!important;min-height:0!important;height:auto!important;
+    overflow:hidden!important;
+  }
+  body.doccraft-form-focus #pane-form .form-scroll{
+    display:block!important;flex:1 1 0!important;
+    width:100%!important;max-width:none!important;
+    min-height:0!important;height:100%!important;max-height:none!important;
+    margin:0!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  }
+  body.doccraft-form-focus #formContent{min-height:0!important;padding:0!important}
+  body.doccraft-form-focus #formContent.dc-mobile-form-mode .dc-mobile-form-guide{
+    position:sticky!important;top:0!important;z-index:3!important;
+    margin:0 0 9px!important;padding:9px 11px!important;
+    border-radius:0 0 12px 12px!important;
+  }
+  body.doccraft-form-focus #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active{
+    margin:0 0 10px!important;padding:12px!important;
+  }
+  body.doccraft-form-focus #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active input,
+  body.doccraft-form-focus #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active textarea,
+  body.doccraft-form-focus #formContent.dc-mobile-form-mode .form-group.dc-mobile-step-active select{
+    min-height:46px!important;font-size:16px!important;
+  }
+  body.doccraft-form-focus #formContent.dc-mobile-form-mode .dc-mobile-form-footer{
+    position:sticky!important;bottom:0!important;z-index:4!important;
+    margin:8px -10px 0!important;padding:8px 10px max(9px,env(safe-area-inset-bottom))!important;
+    background:var(--surface)!important;border-top:1px solid var(--border)!important;
+  }
+}
+</style>
+<script id="doccraft-mobile-form-viewport">
+(function(){
+  const root=document.documentElement;
+  const app=document.getElementById('appScreen');
+  if(!app)return;
+  let frame=0;
+  function syncViewport(){
+    if(!document.body.classList.contains('doccraft-form-focus'))return;
+    const viewport=window.visualViewport;
+    const height=viewport&&viewport.height?viewport.height:window.innerHeight;
+    root.style.setProperty('--dc-form-viewport-height',Math.max(240,Math.round(height))+'px');
+  }
+  function schedule(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>{frame=0;syncViewport();});
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',schedule,{passive:true});
+    window.visualViewport.addEventListener('scroll',schedule,{passive:true});
+  }
+  window.addEventListener('resize',schedule,{passive:true});
+  document.addEventListener('focusin',event=>{
+    if(event.target.matches('#formContent input,#formContent textarea,#formContent select'))schedule();
+  });
+  document.addEventListener('focusout',schedule);
+  const observer=new MutationObserver(schedule);
+  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+  syncViewport();
+})();
+</script>
+
 <script id="doccraft-motion-loading-controller">
 (function(){
  const welcome=document.getElementById('dcWelcomeLoader');
